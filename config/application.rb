@@ -78,7 +78,6 @@ module InfraFinder
     config.view_component.generate.locale = true
     config.view_component.generate.preview = true
     config.view_component.generate.sidecar = true
-    config.view_component.generate.stimulus = true
     config.view_component.generate.stimulus_controller = true
     config.view_component.generate.preview_path = "spec/components/previews"
     config.view_component.previews.paths << Rails.root.join("spec/components/previews").to_s
