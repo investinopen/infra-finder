@@ -6,8 +6,37 @@ RSpec.describe Mutations::SolutionDraftRequestRevision, type: :request, graphql:
     solutionDraftRequestRevision(input: $input) {
       solutionDraft {
         currentState
+
+        canUpdate {
+          ... AuthorizationResultFragment
+        }
+
+        canDestroy {
+          ... AuthorizationResultFragment
+        }
+
+        transitions {
+          nodes {
+            fromState
+            toState
+            memo
+
+            initiator {
+              id
+            }
+          }
+        }
       }
       ... ErrorFragment
+    }
+  }
+
+  fragment AuthorizationResultFragment on AuthorizationResult {
+    value
+    message
+    reasons {
+      details
+      fullMessages
     }
   }
   GRAPHQL
@@ -24,6 +53,34 @@ RSpec.describe Mutations::SolutionDraftRequestRevision, type: :request, graphql:
   let_mutation_input!(:memo) { "A memo" }
 
   let(:empty_mutation_shape) { gql.empty_mutation :solution_draft_request_revision }
+
+  let(:can_update) { false }
+
+  let(:can_destroy) { false }
+
+  let(:valid_mutation_shape) do
+    gql.mutation(:solution_draft_request_revision) do |m|
+      m.prop(:solution_draft) do |d|
+        d[:current_state] = "PENDING"
+
+        d.auth_results(can_update:, can_destroy:)
+
+        d.prop :transitions do |t|
+          t.array :nodes do |n|
+            n.item do |trx|
+              trx[:from_state] = "IN_REVIEW"
+              trx[:to_state] = "PENDING"
+              trx[:memo] = memo
+
+              trx.prop :initiator do |i|
+                i[:id] = current_user.to_encoded_id
+              end
+            end
+          end
+        end
+      end
+    end
+  end
 
   shared_examples_for "an unauthorized mutation" do
     it "is not authorized" do
@@ -42,21 +99,29 @@ RSpec.describe Mutations::SolutionDraftRequestRevision, type: :request, graphql:
       expect_request! do |req|
         req.effect! change { solution_draft.current_state(force_reload: true) }.from("in_review").to("pending")
 
-        req.data! gql.mutation(:solution_draft_request_revision) { |m| m.prop(:solution_draft) { |d| d[:current_state] = "PENDING" } }
+        req.data! valid_mutation_shape
       end
-
-      expect(solution_draft.last_transition.memo).to eq "A memo"
     end
-  end
-
-  as_an_admin_user do
-    include_examples "an authorized mutation"
 
     context "when the draft is pending" do
       before { solution_draft.request_revision! }
 
       include_examples "an unauthorized mutation"
     end
+  end
+
+  as_a_super_admin_user do
+    let(:can_update) { true }
+    let(:can_destroy) { true }
+
+    include_examples "an authorized mutation"
+  end
+
+  as_an_admin_user do
+    let(:can_update) { true }
+    let(:can_destroy) { true }
+
+    include_examples "an authorized mutation"
   end
 
   context "as the solution's editor" do

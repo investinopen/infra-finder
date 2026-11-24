@@ -156,6 +156,10 @@ module VOGMutations
     # @return [void]
     def set_execution_context!
       VOGMutations.with_active!(response:, state:) do
+        # We have to reset this for now because of fiber nonsense.
+        # It only happens when running, not in tests / isolation.
+        Support::Requests::Current.current_user = state.current_user
+
         yield
       end
     end

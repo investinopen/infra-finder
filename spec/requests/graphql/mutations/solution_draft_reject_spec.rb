@@ -7,17 +7,37 @@ RSpec.describe Mutations::SolutionDraftReject, type: :request, graphql: :mutatio
       solutionDraft {
         currentState
 
+        canUpdate {
+          ... AuthorizationResultFragment
+        }
+
+        canDestroy {
+          ... AuthorizationResultFragment
+        }
+
         transitions {
           nodes {
             fromState
             toState
+            memo
+
             initiator {
               id
             }
           }
         }
       }
+
       ... ErrorFragment
+    }
+  }
+
+  fragment AuthorizationResultFragment on AuthorizationResult {
+    value
+    message
+    reasons {
+      details
+      fullMessages
     }
   }
   GRAPHQL
@@ -35,16 +55,23 @@ RSpec.describe Mutations::SolutionDraftReject, type: :request, graphql: :mutatio
 
   let(:empty_mutation_shape) { gql.empty_mutation :solution_draft_reject }
 
+  let(:can_update) { false }
+
+  let(:can_destroy) { false }
+
   let(:valid_mutation_shape) do
     gql.mutation(:solution_draft_reject) do |m|
       m.prop(:solution_draft) do |d|
         d[:current_state] = "REJECTED"
+
+        d.auth_results(can_update:, can_destroy:)
 
         d.prop :transitions do |conn|
           conn.array :nodes do |nodes|
             nodes.item do |trx|
               trx[:from_state] = "IN_REVIEW"
               trx[:to_state] = "REJECTED"
+              trx[:memo] = memo
 
               trx.prop :initiator do |u|
                 u[:id] = current_user.to_encoded_id
@@ -75,19 +102,27 @@ RSpec.describe Mutations::SolutionDraftReject, type: :request, graphql: :mutatio
 
         req.data! valid_mutation_shape
       end
-
-      expect(solution_draft.last_transition.memo).to eq "A memo"
     end
-  end
-
-  as_an_admin_user do
-    include_examples "an authorized mutation"
 
     context "when the draft is pending" do
       before { solution_draft.request_revision! }
 
       include_examples "an unauthorized mutation"
     end
+  end
+
+  as_a_super_admin_user do
+    let(:can_update) { false }
+    let(:can_destroy) { true }
+
+    include_examples "an authorized mutation"
+  end
+
+  as_an_admin_user do
+    let(:can_update) { false }
+    let(:can_destroy) { false }
+
+    include_examples "an authorized mutation"
   end
 
   context "as the solution's editor" do
