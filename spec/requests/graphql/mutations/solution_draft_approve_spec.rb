@@ -6,8 +6,38 @@ RSpec.describe Mutations::SolutionDraftApprove, type: :request, graphql: :mutati
     solutionDraftApprove(input: $input) {
       solutionDraft {
         currentState
+
+        canUpdate {
+          ... AuthorizationResultFragment
+        }
+
+        canDestroy {
+          ... AuthorizationResultFragment
+        }
+
+        transitions {
+          nodes {
+            fromState
+            toState
+            memo
+
+            initiator {
+              id
+            }
+          }
+        }
       }
+
       ... ErrorFragment
+    }
+  }
+
+  fragment AuthorizationResultFragment on AuthorizationResult {
+    value
+    message
+    reasons {
+      details
+      fullMessages
     }
   }
   GRAPHQL
@@ -30,6 +60,34 @@ RSpec.describe Mutations::SolutionDraftApprove, type: :request, graphql: :mutati
 
   let(:empty_mutation_shape) { gql.empty_mutation :solution_draft_approve }
 
+  let(:can_update) { false }
+
+  let(:can_destroy) { false }
+
+  let(:valid_mutation_shape) do
+    gql.mutation(:solution_draft_approve) do |m|
+      m.prop(:solution_draft) do |d|
+        d[:current_state] = "APPROVED"
+
+        d.auth_results(can_update:, can_destroy:)
+
+        d.prop :transitions do |t|
+          t.array :nodes do |n|
+            n.item do |trx|
+              trx[:from_state] = "IN_REVIEW"
+              trx[:to_state] = "APPROVED"
+              trx[:memo] = memo
+
+              trx.prop :initiator do |i|
+                i[:id] = current_user.to_encoded_id
+              end
+            end
+          end
+        end
+      end
+    end
+  end
+
   shared_examples_for "an unauthorized mutation" do
     it "is not authorized" do
       expect_request! do |req|
@@ -46,13 +104,11 @@ RSpec.describe Mutations::SolutionDraftApprove, type: :request, graphql: :mutati
     it "applies the draft to its solution and publishes it" do
       expect_request! do |req|
         req.effect! change { solution_draft.current_state(force_reload: true) }.from("in_review").to("approved")
-          .and change { solution.reload.name }.to("Approved name")
-          .and change { solution.reload.published? }.from(false).to(true)
+        req.effect! change { solution.reload.name }.to("Approved name")
+        req.effect! change { solution.reload.published? }.from(false).to(true)
 
-        req.data! gql.mutation(:solution_draft_approve) { |m| m.prop(:solution_draft) { |d| d[:current_state] = "APPROVED" } }
+        req.data! valid_mutation_shape
       end
-
-      expect(solution_draft.last_transition.memo).to eq "A memo"
     end
 
     context "when the draft is incomplete" do
@@ -71,16 +127,26 @@ RSpec.describe Mutations::SolutionDraftApprove, type: :request, graphql: :mutati
         end
       end
     end
-  end
-
-  as_an_admin_user do
-    include_examples "an authorized mutation"
 
     context "when the draft is pending" do
       before { solution_draft.request_revision! }
 
       include_examples "an unauthorized mutation"
     end
+  end
+
+  as_a_super_admin_user do
+    let(:can_update) { false }
+    let(:can_destroy) { true }
+
+    include_examples "an authorized mutation"
+  end
+
+  as_an_admin_user do
+    let(:can_update) { false }
+    let(:can_destroy) { false }
+
+    include_examples "an authorized mutation"
   end
 
   context "as the solution's editor" do

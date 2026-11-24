@@ -71,7 +71,7 @@ RSpec.describe Mutations::SolutionDraftRequestReview, type: :request, graphql: :
             n.item do |trx|
               trx[:from_state] = "PENDING"
               trx[:to_state] = "IN_REVIEW"
-              trx[:memo] = "A memo"
+              trx[:memo] = memo
 
               trx.prop :initiator do |i|
                 i[:id] = current_user.to_encoded_id
