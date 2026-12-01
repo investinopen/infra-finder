@@ -12,6 +12,10 @@ module Types
     implements ::Types::CompletableType
     implements ::Types::SolutionInterfaceType
 
+    field :drafts_limit, Integer, null: false do
+      description "The maximum number of (pending) drafts allowed for the solution."
+    end
+
     field :identifier, String, null: false do
       description "A unique, human-readable identifier for the solution."
     end

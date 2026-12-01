@@ -5,10 +5,6 @@ module VOGTesting
     class GlobalErrorsBuilder < ObjectsShaper
       alias error item
 
-      def build_item(...)
-        GlobalErrorBuilder.build(...)
-      end
-
       def coded_error(input, type: input.to_s, **options)
         error input, **options, type:
       end
@@ -17,6 +13,12 @@ module VOGTesting
         message = /\A#{I18n.t("server_messages.errors.something_went_wrong")}\z/
 
         coded_error(message, **options, type:)
+      end
+
+      private
+
+      def build_item(input, type: nil, **message_args)
+        GlobalErrorBuilder.build(input, type:, message_args:)
       end
     end
   end

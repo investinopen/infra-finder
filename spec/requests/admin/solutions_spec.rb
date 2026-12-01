@@ -302,15 +302,19 @@ RSpec.describe "Admin Solutions", type: :request, default_auth: true do
       expect(response).to have_http_status(:not_found)
     end
 
-    context "when a pending draft already exists" do
-      let_it_be(:solution_draft) { solution.create_draft!(user: editor) }
+    context "when too many pending drafts exist" do
+      before do
+        solution.drafts_limit.times do
+          solution.create_draft!
+        end
+      end
 
-      it "redirects to their existing draft" do
+      it "returns an error" do
         sign_in editor
 
         expect_request_to_fail!
 
-        expect(response).to redirect_to(admin_solution_solution_draft_path(solution, solution_draft))
+        expect(response).to redirect_to(admin_solution_solution_drafts_path(solution))
       end
     end
   end

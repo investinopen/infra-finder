@@ -72,7 +72,7 @@ module SolutionImports
           yield solution.create_revision(kind: :import, reason: "Created via solution import ##{import.id}", user:)
         end
 
-        @draft = yield solution.create_draft(user:, enforce_draft_limits: false)
+        @draft = yield solution.create_draft(user:, enforce_drafts_limit: false)
 
         super
       end

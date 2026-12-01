@@ -3,7 +3,13 @@
 module Types
   # @abstract The base input object type used throughout the schema.
   class BaseInputObject < GraphQL::Schema::InputObject
+    include Support::GraphQLAPI::AssociationHelpers
+
     argument_class Types::BaseArgument
+
+    private
+
+    def dataloader = context.dataloader
 
     class << self
       # @param [String, Symbol] name

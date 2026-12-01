@@ -1883,7 +1883,8 @@ CREATE TABLE public.solutions (
     empty_properties_count integer,
     all_drafts_count bigint DEFAULT 0 NOT NULL,
     pending_and_in_review_drafts_count bigint DEFAULT 0 NOT NULL,
-    missing_properties text[]
+    missing_properties text[],
+    draft_number bigint DEFAULT 0 NOT NULL
 );
 
 
@@ -2488,7 +2489,8 @@ CREATE TABLE public.solution_drafts (
     fiscal_host text,
     registries jsonb DEFAULT '[]'::jsonb NOT NULL,
     missing_properties text[],
-    state public.solution_draft_state DEFAULT 'pending'::public.solution_draft_state NOT NULL
+    state public.solution_draft_state DEFAULT 'pending'::public.solution_draft_state NOT NULL,
+    draft_number bigint NOT NULL
 );
 
 
@@ -7003,6 +7005,13 @@ CREATE INDEX index_solution_draft_values_frameworks_on_values_framework_id ON pu
 
 
 --
+-- Name: index_solution_drafts_numbered; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_solution_drafts_numbered ON public.solution_drafts USING btree (solution_id, draft_number);
+
+
+--
 -- Name: index_solution_drafts_on_identifier; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -11198,6 +11207,7 @@ ALTER TABLE ONLY public.solution_draft_integrations
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261124221225'),
 ('20261124214710'),
 ('20261118222033'),
 ('20261117183837'),

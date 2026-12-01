@@ -4,6 +4,29 @@ RSpec.describe SolutionDraft, type: :model do
   let_it_be(:solution, refind: true) { FactoryBot.create :solution }
   let_it_be(:user, refind: true) { FactoryBot.create :user }
 
+  describe "#draft_number" do
+    it "assigns sequentially increasing draft numbers" do
+      expect do
+        solution.create_draft!(user:, enforce_drafts_limit: false)
+      end.to change(solution, :draft_number).from(0).to(1)
+        .and change(described_class, :count).from(0).to(1)
+
+      expect do
+        second_draft = solution.create_draft!(user:, enforce_drafts_limit: false)
+
+        second_draft.destroy!
+      end.to change(solution, :draft_number).from(1).to(2)
+        .and keep_the_same(described_class, :count)
+
+      expect do
+        third_draft = solution.create_draft!(user:, enforce_drafts_limit: false)
+
+        expect(third_draft).to have_attributes(draft_number: 3)
+      end.to change(solution, :draft_number).from(2).to(3)
+        .and change(described_class, :count).from(1).to(2)
+    end
+  end
+
   describe "the solution's draft counts" do
     def counts
       solution.reload.slice(:all_drafts_count, :pending_and_in_review_drafts_count).values

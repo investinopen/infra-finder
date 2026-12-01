@@ -15,8 +15,8 @@ ActiveAdmin.register Solution do
         redirect_to admin_solution_solution_draft_path(resource, draft), notice: t(".draft_created")
       end
 
-      m.failure :pending_draft_exists do |_, draft|
-        redirect_to admin_solution_solution_draft_path(resource, draft), alert: t(".pending_draft_exists")
+      m.failure :drafts_limit_exceeded do |_, drafts_limit|
+        redirect_back_or_to(admin_solution_solution_drafts_path(resource), alert: t(".drafts_limit_exceeded", count: drafts_limit))
       end
 
       m.failure do
