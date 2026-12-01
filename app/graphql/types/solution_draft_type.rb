@@ -19,6 +19,10 @@ module Types
       description "The current state of the draft."
     end
 
+    field :draft_number, Integer, null: false do
+      description "The number of this solution draft."
+    end
+
     field :solution, "::Types::SolutionType", null: true do
       description "The solution the draft changes."
     end

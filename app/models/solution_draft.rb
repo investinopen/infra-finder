@@ -38,8 +38,18 @@ class SolutionDraft < ApplicationRecord
   scope :approved, -> { in_state(:approved) }
   scope :rejected, -> { in_state(:rejected) }
 
+  delegate :maintain_draft_number!, :next_draft_number, to: :solution, allow_nil: true
+
+  before_validation :inherit_draft_number!, on: :create
+
+  validates :draft_number, presence: true, uniqueness: { scope: :solution_id }
+
+  after_create :maintain_draft_number!
+
   after_create :refresh_solution_draft_counts!
+
   after_destroy :refresh_solution_draft_counts!
+
   # Runs on every save because association changes don't show up in `saved_changes`.
   after_save :check!, if: :mutable?
 
@@ -94,4 +104,11 @@ class SolutionDraft < ApplicationRecord
 
   # @return [<SolutionDrafts::ChangedField>]
   def changed_fields = fetch_changed_fields.value_or([])
+
+  private
+
+  # @return [void]
+  def inherit_draft_number!
+    self.draft_number = next_draft_number
+  end
 end

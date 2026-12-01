@@ -5,18 +5,18 @@ RSpec.describe SolutionDraftPolicy, type: :policy do
 
   let_it_be(:other_solution, refind: true) { FactoryBot.create :solution, provider: other_provider }
 
-  let_it_be(:pending_draft, refind: true) { solution.create_draft!(enforce_draft_limits: false) }
+  let_it_be(:pending_draft, refind: true) { solution.create_draft!(enforce_drafts_limit: false) }
 
-  let_it_be(:in_review_draft, refind: true) { solution.create_draft!(enforce_draft_limits: false).tap { _1.transition_to!(:in_review) } }
+  let_it_be(:in_review_draft, refind: true) { solution.create_draft!(enforce_drafts_limit: false).tap { _1.transition_to!(:in_review) } }
 
   let_it_be(:approved_draft, refind: true) do
-    solution.create_draft!(enforce_draft_limits: false).tap do |draft|
+    solution.create_draft!(enforce_drafts_limit: false).tap do |draft|
       draft.transition_to!(:in_review)
       draft.transition_to!(:approved)
     end
   end
 
-  let_it_be(:other_draft, refind: true) { other_solution.create_draft!(enforce_draft_limits: false) }
+  let_it_be(:other_draft, refind: true) { other_solution.create_draft!(enforce_drafts_limit: false) }
 
   context "with a pending draft from the editor's provider" do
     let(:record) { pending_draft }

@@ -8,6 +8,8 @@ class Solution < ApplicationRecord
   include SluggedByName
   include TimestampScopes
 
+  DRAFTS_LIMIT = 2
+
   resourcify
 
   pg_enum! :claim_state, as: :solution_claim_state, allow_blank: false, default: "unclaimed"
@@ -73,6 +75,12 @@ class Solution < ApplicationRecord
 
   after_save_commit :asynchronously_update_open_drafts!, if: :mutable_drafts?
 
+  # @!attribute [r] drafts_limit
+  # @return [Integer]
+  def drafts_limit = DRAFTS_LIMIT
+
+  def drafts_limit_met? = solution_drafts.pending.count >= drafts_limit
+
   # Whether this save makes the solution published.
   #
   # @return [Boolean]
@@ -127,7 +135,7 @@ class Solution < ApplicationRecord
     self.flags = calculate_flags!
   end
 
-  # @!endgroup
+  # @!endgroup Flags
 
   # @!group Empty Properties
 
@@ -150,7 +158,7 @@ class Solution < ApplicationRecord
     self.empty_properties_count = count_empty_properties!
   end
 
-  # @!endgroup
+  # @!endgroup Empty Properties
 
   # @!group Drafts
 
@@ -162,8 +170,20 @@ class Solution < ApplicationRecord
     update_columns(pending_and_in_review_drafts_count: solution_drafts.mutable.count)
   end
 
+  # @api private
+  # @note Called during draft creation.
+  # @return [void]
+  def maintain_draft_number!
+    inherit_max_draft_number!
+
+    update_columns(draft_number:) if draft_number_changed?
+  end
+
   # @return [Boolean]
   def mutable_drafts? = pending_and_in_review_drafts_count.to_i.positive?
+
+  # @return [Integer]
+  def next_draft_number = draft_number + 1
 
   # @api private
   # @see SolutionDrafts::UpdateFromSolutionJob
@@ -174,7 +194,7 @@ class Solution < ApplicationRecord
     end
   end
 
-  # @!endgroup
+  # @!endgroup Drafts
 
   # @!group Revisions
 
@@ -190,13 +210,23 @@ class Solution < ApplicationRecord
     call_operation("solutions.revisions.initialize", self, **options)
   end
 
-  # @!endgroup
+  # @!endgroup Revisions
 
   private
 
   # @return [void]
   def check_claiming!
     self.claim_state = derived_claim_state || "unclaimed"
+  end
+
+  # @return [Integer]
+  def check_max_draft_number
+    [draft_number, solution_drafts.maximum(:draft_number)].compact.max
+  end
+
+  # @return [void]
+  def inherit_max_draft_number!
+    self.draft_number = check_max_draft_number
   end
 
   # @return [void]

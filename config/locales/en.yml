@@ -35,7 +35,7 @@ en:
     solutions:
       create_draft:
         draft_created: "Draft created."
-        pending_draft_exists: "You already have a pending draft for this solution."
+        drafts_limit_exceeded: "You have reached the maximum number of pending drafts (%{count}) for this solution."
       batch_action:
         published: "Published %{count} solution(s) from the selected."
         skipped: "Skipped %{count} incomplete or invalid solution(s): %{names}"
