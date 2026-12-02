@@ -76,7 +76,7 @@ module Support
 
         def #{klass_method}
           fetch_or_store(klass_name_pair_discriminator, __method__) do
-            #{klass_name_method}.constantize
+            #{klass_name_method}&.constantize
           end
         end
 

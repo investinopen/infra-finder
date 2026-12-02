@@ -1,0 +1,8 @@
+Description:
+    Regenerate derived type files for a given type
+
+Example:
+    bin/rails generate normalized:type Thing
+
+    This will create:
+        app/graphql/types/diffable/thing_type.rb

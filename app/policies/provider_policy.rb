@@ -7,6 +7,12 @@ class ProviderPolicy < ApplicationPolicy
   # @return [Boolean]
   def show? = true
 
+  def create? = has_any_admin_access?
+
+  def update? = has_any_admin_access?
+
+  def destroy? = has_any_admin_access?
+
   private
 
   # @param [ActiveRecord::Relation] relation

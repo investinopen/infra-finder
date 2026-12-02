@@ -72,7 +72,7 @@ class User < ApplicationRecord
 
   has_many :session_records, inverse_of: :user, dependent: :destroy
 
-  before_validation :derive_kind!
+  before_validation :assign_kind!
 
   after_update :revoke_token_sessions!, if: :saved_change_to_encrypted_password?
 
@@ -160,24 +160,18 @@ class User < ApplicationRecord
     ExposesRansackable::Types::Allowance[kind.to_sym]
   end
 
-  private
-
-  # @return [Users::Types::Kind]
-  def derive_kind
-    if super_admin?
-      :super_admin
-    elsif admin?
-      :admin
-    elsif has_provider_editor_assignments?
-      :editor
-    else
-      :unassigned
-    end
+  # @see Users::DeriveKind
+  # @see Users::KindDeriver
+  # @return [Dry::Monads::Result<Users::Types::Kind>]
+  monadic_operation! def derive_kind(**options)
+    call_operation("users.derive_kind", self, **options)
   end
 
+  private
+
   # @return [void]
-  def derive_kind!
-    self.kind = derive_kind
+  def assign_kind!
+    self.kind = derive_kind!
   end
 
   # @see {#accept_terms_and_conditions}
@@ -198,7 +192,7 @@ class User < ApplicationRecord
   # @param [Role] _role
   # @return [void]
   def refresh_from_role!(_role)
-    derive_kind!
+    assign_kind!
 
     update_columns(kind:) if kind_changed?
   end

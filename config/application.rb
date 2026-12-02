@@ -50,7 +50,7 @@ module InfraFinder
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
-    config.autoload_lib(ignore: %w(assets cops frozen_record generators global_types middleware patches support tasks templates vog_testing))
+    config.autoload_lib(ignore: %w(assets cops frozen_record generators global_types middleware normalized patches support tasks templates vog_testing))
 
     # Configuration for the application, engines, and railties goes here.
     #

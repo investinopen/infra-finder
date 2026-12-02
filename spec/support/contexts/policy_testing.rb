@@ -4,7 +4,7 @@
 RSpec.shared_context "a standard policy" do
   let_it_be(:other_provider, refind: true) { FactoryBot.create :provider }
 
-  let_it_be(:other_editor, refind: true) { FactoryBot.create(:user).tap { other_provider.assign_editor!(_1) } }
+  let_it_be(:other_editor, refind: true) { FactoryBot.create(:user, editor_for: other_provider) }
 
   let(:user) { regular_user }
 

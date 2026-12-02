@@ -32,3 +32,4 @@ en:
         current_password_required: "You must provide your current password to make this change."
         drafts_limit_exceeded: "You have reached the maximum number of pending drafts (%{count}) for this solution."
         must_remove_or_reassign_dependents: "You must remove or reassign dependent records before deleting this."
+        provider_editor_already_assigned: "The user is already an editor of this provider."

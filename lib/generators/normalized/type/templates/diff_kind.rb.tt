@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+module Diffs
+  module Kinds
+    # @see ::Types::Diffable::<%= base_klass_name %>Type
+    class <%= base_klass_name %> < ::Diffs::Kinds::Abstract
+      <%= wraps_type! %>
+    end
+  end
+end

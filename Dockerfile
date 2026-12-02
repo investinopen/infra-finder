@@ -55,6 +55,8 @@ COPY --chmod=+x docker/dev/bins/ \
     docker/dev/entrypoint \
     /usr/local/bin/
 
+ENV BUNDLE_DEFAULT_CLI_COMMAND="install"
+
 VOLUME ["/srv/app", "/srv/app/docker", "/srv/app/node_modules", "/usr/local/bundle"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint"]

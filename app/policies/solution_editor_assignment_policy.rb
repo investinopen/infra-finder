@@ -5,7 +5,9 @@
 class SolutionEditorAssignmentPolicy < ApplicationPolicy
   requires_admin_for_show!
 
-  def create?
-    has_any_admin_access?
-  end
+  def create? = has_any_admin_access?
+
+  def update? = false
+
+  def destroy? = has_any_admin_access?
 end
