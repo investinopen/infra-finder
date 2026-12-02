@@ -7,6 +7,12 @@ module Mutations
     Update a single `User` record.
     TEXT
 
+    field :role_change, Types::UserRoleChangeType, null: true do
+      description <<~TEXT
+      A helper describing any changes to the user's roles.
+      TEXT
+    end
+
     argument :user_id, ID, loads: Types::UserType, required: true do
       description <<~TEXT
       The user to update.

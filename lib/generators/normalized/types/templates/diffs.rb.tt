@@ -1,0 +1,15 @@
+# frozen_string_literal: true
+
+module Diffs
+  # @note This module is used to provide coercion methods for different normalized types.
+  # @!generator normalized:types
+  module Coercion
+    # @return [::Diffs::Kinds::Abstract]
+    def of(name, old, new, **) = __send__(name, old, new, **)
+    <%- Normalized::Type.each do |type| -%>
+
+    # @return [<%= type.diff_kind_klass_name %>]
+    def <%= type.diff_method %>(old, new, **) = <%= type.diff_kind_klass_name %>.new(old, new, **)
+    <%- end -%>
+  end
+end

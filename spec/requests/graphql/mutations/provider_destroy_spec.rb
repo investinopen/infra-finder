@@ -16,7 +16,7 @@ RSpec.describe Mutations::ProviderDestroy, type: :request, graphql: :mutation do
 
   let(:empty_mutation_shape) { gql.empty_mutation :provider_destroy }
 
-  as_a_super_admin_user do
+  shared_examples_for "an authorized mutation" do
     it "destroys the provider" do
       expect_request! do |req|
         req.effect! change(Provider, :count).by(-1)
@@ -48,15 +48,35 @@ RSpec.describe Mutations::ProviderDestroy, type: :request, graphql: :mutation do
     end
   end
 
-  as_an_admin_user do
+  shared_examples_for "an unauthorized mutation" do
     it "is not authorized" do
       expect_request! do |req|
-        req.effect! execute_safely
+        req.effect! keep_the_same(Provider, :count)
 
         req.unauthorized!
 
         req.data! empty_mutation_shape
       end
     end
+  end
+
+  as_a_super_admin_user do
+    it_behaves_like "an authorized mutation"
+  end
+
+  as_an_admin_user do
+    it_behaves_like "an authorized mutation"
+  end
+
+  as_an_editor_user do
+    it_behaves_like "an unauthorized mutation"
+  end
+
+  as_a_regular_user do
+    it_behaves_like "an unauthorized mutation"
+  end
+
+  as_an_anonymous_user do
+    it_behaves_like "an unauthorized mutation"
   end
 end

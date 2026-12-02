@@ -53,9 +53,7 @@ module Solutions
           value
         end
 
-        def has_no_new_value?
-          new_value.blank?
-        end
+        def has_no_new_value? = new_value.blank?
 
         def label
           # simplecov:disable

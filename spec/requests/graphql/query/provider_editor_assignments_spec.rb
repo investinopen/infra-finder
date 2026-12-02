@@ -140,7 +140,7 @@ RSpec.describe "Query.providerEditorAssignments", type: :request, graphql: true 
     end
 
     as_a_super_admin_user do
-      let(:can_update) { true }
+      let(:can_update) { false }
       let(:can_destroy) { true }
 
       include_examples "ordering by each option"
@@ -148,7 +148,7 @@ RSpec.describe "Query.providerEditorAssignments", type: :request, graphql: true 
 
     as_an_admin_user do
       let(:can_update) { false }
-      let(:can_destroy) { false }
+      let(:can_destroy) { true }
 
       include_examples "ordering by each option"
     end

@@ -9,6 +9,10 @@ module Mutations
         required(:provider).value(:provider)
         required(:user).value(:user)
       end
+
+      rule(:provider) do
+        base.failure(:provider_editor_already_assigned) if value.has_editor?(values[:user])
+      end
     end
   end
 end

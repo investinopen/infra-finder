@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+module Normalized
+  module Value
+    # A wrapper around a normalized <%= normalized_type.name %> value.
+    class <%= base_klass_name %> < Abstract
+      <%= wraps_type! %>
+    end
+  end
+end

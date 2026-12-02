@@ -25,15 +25,15 @@ RSpec.describe SolutionEditorAssignmentPolicy, type: :policy do
     end
 
     describe_rule :edit? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "a forbidden permission"
     end
 
     describe_rule :update? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "a forbidden permission"
     end
 
     describe_rule :destroy? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "a privileged permission"
     end
 
     describe_rule :destroy_all? do

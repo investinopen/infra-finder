@@ -90,7 +90,7 @@ RSpec.describe "Query.providerEditorAssignment", type: :request, graphql: true d
   end
 
   as_a_super_admin_user do
-    let(:can_update) { true }
+    let(:can_update) { false }
     let(:can_destroy) { true }
 
     include_examples "an authorized lookup"
@@ -98,7 +98,7 @@ RSpec.describe "Query.providerEditorAssignment", type: :request, graphql: true d
 
   as_an_admin_user do
     let(:can_update) { false }
-    let(:can_destroy) { false }
+    let(:can_destroy) { true }
 
     include_examples "an authorized lookup"
   end

@@ -2,9 +2,11 @@
 
 # @see ProviderEditorAssignment
 class ProviderEditorAssignmentPolicy < ApplicationPolicy
-  def create?
-    has_any_admin_access?
-  end
+  def create? = has_any_admin_access?
+
+  def update? = false
+
+  def destroy? = has_any_admin_access?
 
   private
 

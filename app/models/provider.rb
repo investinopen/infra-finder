@@ -49,6 +49,11 @@ class Provider < ApplicationRecord
     provider_editor_assignments.where(user:).first_or_create!
   end
 
+  # @param [User] user
+  def has_editor?(user)
+    user.kind_of?(::User) && provider_editor_assignments.exists?(user:)
+  end
+
   class << self
     # @param [String] name
     # @return [String, nil]

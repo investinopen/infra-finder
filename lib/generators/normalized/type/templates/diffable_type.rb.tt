@@ -1,0 +1,29 @@
+# frozen_string_literal: true
+
+module Types
+  module Diffable
+    # @see <%= normalized_type.diff_kind_klass_name %>
+    # @!generator normalized:type
+    class <%= base_klass_name %>Type < ::Types::Diffable::Abstract
+      <%= wraps_type! %>
+
+      graphql_name <%= normalized_type.diffable_graphql_name.inspect %>
+
+      description <<~TEXT
+      A typed diff object for <%= normalized_type.base_klass_name %>.
+      TEXT
+
+      field <%= diff_gql_field_args(:old) %> do
+        description <<~TEXT
+        The old value.
+        TEXT
+      end
+
+      field <%= diff_gql_field_args(:new) %> do
+        description <<~TEXT
+        The new value.
+        TEXT
+      end
+    end
+  end
+end

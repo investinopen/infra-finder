@@ -207,8 +207,8 @@ RSpec.describe "Query.providers", type: :request, graphql: true do
     end
 
     as_an_admin_user do
-      let(:can_update) { false }
-      let(:can_destroy) { false }
+      let(:can_update) { true }
+      let(:can_destroy) { true }
 
       include_examples "ordering by each option"
     end

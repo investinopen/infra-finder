@@ -138,12 +138,12 @@ RSpec.describe "Admin Users", type: :request, default_auth: true do
       expect(response).to have_http_status(:ok)
     end
 
-    it "is hidden to admins" do
+    it "is visible to admins" do
       sign_in admin
 
       make_the_request!
 
-      expect(response).to redirect_to(unauthorized_path)
+      expect(response).to have_http_status(:ok)
     end
 
     it "is hidden to assigned editors" do

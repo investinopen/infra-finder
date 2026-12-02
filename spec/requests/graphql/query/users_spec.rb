@@ -161,7 +161,7 @@ RSpec.describe "Query.users", type: :request, graphql: true do
     end
 
     as_an_admin_user do
-      let(:can_update) { false }
+      let(:can_update) { true }
       let(:can_destroy) { false }
 
       include_examples "ordering by each option"

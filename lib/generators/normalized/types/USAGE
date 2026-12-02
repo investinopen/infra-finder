@@ -1,0 +1,8 @@
+Description:
+    Re-generate all type definitions.
+
+Example:
+    bin/rails generate types
+
+    This will create:
+        what/will/it/create

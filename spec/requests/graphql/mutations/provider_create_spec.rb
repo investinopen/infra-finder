@@ -18,6 +18,25 @@ RSpec.describe Mutations::ProviderCreate, type: :request, graphql: :mutation do
 
   let(:empty_mutation_shape) { gql.empty_mutation :provider_create }
 
+  let(:valid_mutation_shape) do
+    gql.mutation(:provider_create) do |m|
+      m.prop(:provider) do |p|
+        p[:name] = name
+        p[:url] = url
+      end
+    end
+  end
+
+  shared_examples_for "an authorized mutation" do
+    it "creates a new provider" do
+      expect_request! do |req|
+        req.effect! execute_safely
+
+        req.data! valid_mutation_shape
+      end
+    end
+  end
+
   shared_examples_for "an unauthorized mutation" do
     it "is not authorized" do
       expect_request! do |req|
@@ -31,27 +50,18 @@ RSpec.describe Mutations::ProviderCreate, type: :request, graphql: :mutation do
   end
 
   as_a_super_admin_user do
-    it "creates the provider" do
-      expected_shape = gql.mutation(:provider_create) do |m|
-        m.prop(:provider) do |p|
-          p[:name] = "New Provider"
-          p[:url] = "https://example.org"
-        end
-      end
-
-      expect_request! do |req|
-        req.effect! change(Provider, :count).by(1)
-
-        req.data! expected_shape
-      end
-    end
+    include_examples "an authorized mutation"
   end
 
   as_an_admin_user do
-    include_examples "an unauthorized mutation"
+    include_examples "an authorized mutation"
   end
 
   as_an_editor_user do
+    include_examples "an unauthorized mutation"
+  end
+
+  as_an_anonymous_user do
     include_examples "an unauthorized mutation"
   end
 end

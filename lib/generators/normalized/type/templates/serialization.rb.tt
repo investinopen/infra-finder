@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+module Normalized
+  module Serialization
+    class <%= base_klass_name %> < ::Lutaml::Model::Type::Value
+      include Wrapped
+
+      <%= wraps_type! %>
+    end
+  end
+end

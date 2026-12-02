@@ -85,6 +85,12 @@ module Types
       description "Whether the user may upload files."
     end
 
+    expose_authorization_rule :manage_roles?, <<~TEXT
+    Whether the current user may manage the roles of this user.
+
+    Users cannot manage their own roles.
+    TEXT
+
     # @return [ActiveRecord::Relation<Provider>]
     def assigned_providers = object.assigned_providers.in_default_order
 
