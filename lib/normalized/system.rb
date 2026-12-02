@@ -21,7 +21,7 @@ module Normalized
 
       config.component_dirs.auto_register = true
 
-      %w[core lib gql].each do |key|
+      %w[core lib].each do |key|
         config.component_dirs.add key do |dir|
           dir.auto_register = false
           dir.memoize = false
