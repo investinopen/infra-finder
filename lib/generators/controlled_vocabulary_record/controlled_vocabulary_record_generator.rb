@@ -9,14 +9,6 @@ class ControlledVocabularyRecordGenerator < Rails::Generators::NamedBase
     template "model.rb", Rails.root.join("app", "models", "#{file_name}.rb")
   end
 
-  def generate_admin_resource!
-    basename = "#{file_name.to_s.pluralize}.rb"
-
-    path = Rails.root.join("app", "admin", basename)
-
-    template "admin_resource.rb", path
-  end
-
   def generate_factory!
     basename = "#{file_name.to_s.pluralize}.rb"
 

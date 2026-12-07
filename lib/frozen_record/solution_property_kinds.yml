@@ -3,6 +3,7 @@
   assign_method: :direct_write
   diffable: true
   differ: AttachmentDiff
+  scalar_kind: image
   standard: false
 - kind: blurb
   diffable: true
@@ -10,13 +11,16 @@
   input_kind: :text
   input_html:
     rows: 7
+  scalar_kind: text
 - kind: boolean
   diffable: true
   input_kind: :boolean
   differ: BooleanDiff
+  scalar_kind: boolean
 - kind: contact
   diffable: true
   input_kind: :url
+  scalar_kind: contact
   differ: StringDiff
 - kind: date
   diffable: true
@@ -27,10 +31,12 @@
     discard_month: true
     discard_day: true
     start_year: 1960
+  scalar_kind: date
 - kind: email
   diffable: true
   differ: StringDiff
   input_kind: :email
+  scalar_kind: email
 - kind: enum
   connection_mode: :single
   diffable: true
@@ -57,11 +63,13 @@
 - kind: integer
   diffable: true
   differ: IntegerDiff
+  scalar_kind: integer
 - kind: money
   counts_when_empty: false
   assign_method: :direct_write
   diffable: true
   differ: MoneyDiff
+  scalar_kind: money
   standard: true
 - kind: multi_option
   assign_method: :direct_write
@@ -78,6 +86,7 @@
   input_kind: :text
   input_html:
     rows: 3
+  scalar_kind: text
 - kind: single_option
   assign_method: :direct_write
   connection_mode: :single
@@ -86,15 +95,12 @@
   standard: false
   input_options:
     :include_blank: true
-- kind: standard
-  counts_when_empty: false
-  diffable: true
-  standard: true
 - kind: string
   diffable: true
   differ: StringDiff
   standard: true
   input_kind: :string
+  scalar_kind: string
 - kind: store_model_input
   assign_method: :direct_write
   diffable: true
@@ -103,6 +109,7 @@
   input_kind: :text
   input_html:
     rows: 4
+  scalar_kind: text
 - kind: store_model_list
   assign_method: :direct_write
   diffable: false
@@ -118,8 +125,10 @@
   differ: TimestampDiff
   standard: true
   input_kind: :timepicker
+  scalar_kind: datetime
 - kind: url
   diffable: true
   differ: StringDiff
   standard: true
   input_kind: :url
+  scalar_kind: url

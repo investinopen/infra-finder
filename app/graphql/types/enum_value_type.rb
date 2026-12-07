@@ -1,12 +1,20 @@
 # frozen_string_literal: true
 
 module Types
-  # @see SolutionProperties::ValueType::Enum
+  # @see SolutionProperties::ValueTypes::Enum
   class EnumValueType < Types::BaseObject
     graphql_name "EnumValue"
 
-    description "One value from a fixed list of options."
+    description <<~TEXT
+    One value from a fixed list of options.
+    TEXT
 
-    field :options, [::Types::SolutionPropertyOptionType, { null: false }], null: false, description: "The choices."
+    implements ::Types::SolutionPropertyValueDetailsType
+
+    field :options, [::Types::SolutionPropertyOptionType, { null: false }], null: false do
+      description <<~TEXT
+      The choices.
+      TEXT
+    end
   end
 end

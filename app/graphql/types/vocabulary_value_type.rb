@@ -1,16 +1,32 @@
 # frozen_string_literal: true
 
 module Types
-  # @see SolutionProperties::ValueType::Vocabulary
+  # @see SolutionProperties::ValueTypes::Vocabulary
   class VocabularyValueType < Types::BaseObject
     graphql_name "VocabularyValue"
 
-    description "One or more records from a controlled vocabulary."
+    description <<~TEXT
+    One or more records from a controlled vocabulary.
+    TEXT
 
-    field :vocabulary, ::Types::ControlledVocabularyType, null: false, description: "The vocabulary to choose from.", method: :vocab
+    implements ::Types::SolutionPropertyValueDetailsType
 
-    field :multiple, Boolean, null: false, description: "Whether more than one record can be chosen."
+    field :vocabulary, ::Types::ControlledVocabularyType, null: false, method: :vocab do
+      description <<~TEXT
+      The vocabulary to choose from.
+      TEXT
+    end
 
-    field :other_property_key, String, null: true, description: "The free-text property used when the \"Other\" record is chosen."
+    field :multiple, Boolean, null: false do
+      description <<~TEXT
+      Whether more than one record can be chosen.
+      TEXT
+    end
+
+    field :other_property_key, String, null: true do
+      description <<~TEXT
+      The free-text property used when the "Other" record is chosen.
+      TEXT
+    end
   end
 end

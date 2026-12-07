@@ -24,4 +24,11 @@ class AdminTab < Support::FrozenRecordHelpers::AbstractRecord
   self.primary_key = :name
 
   add_index :name, unique: true
+
+  class << self
+    # @return [<AdminTab>]
+    def for_graphql
+      @for_graphql ||= all.to_a
+    end
+  end
 end

@@ -58,6 +58,22 @@ module SolutionProperties
 
     Fields = Coercible::Array.of(Coercible::Symbol)
 
+    HiddenEnum = Coercible::String.enum("financial")
+
+    HiddenValue = Params::Bool | HiddenEnum
+
+    HiddenRule = Coercible::Symbol.enum(:show_hidden?, :show_financials?)
+
+    HiddenRuleValue = HiddenRule.optional.constructor do |value|
+      case value
+      in HiddenRule then value
+      in true then :show_hidden?
+      in "financial" then :show_financials?
+      else
+        nil
+      end
+    end
+
     Input = Coercible::String.default("none").enum(*INPUT_TYPES).fallback("none")
 
     Kind = Coercible::Symbol.enum(
@@ -76,7 +92,6 @@ module SolutionProperties
       :multi_option,
       :other_option,
       :single_option,
-      :standard,
       :string,
       :store_model_input,
       :store_model_list,
@@ -86,6 +101,26 @@ module SolutionProperties
     )
 
     Owner = Coercible::String
+
+    ValueKind = ::Types::SolutionPropertyValueKindType.dry_type
+
+    # Re-mapped scalar kinds for GraphQL.
+    SCALAR_KINDS = %w[
+      boolean
+      contact
+      date
+      datetime
+      email
+      image
+      integer
+      money
+      string
+      text
+      url
+      year
+    ].freeze
+
+    ScalarKind = Coercible::String.enum(*SCALAR_KINDS)
 
     SolutionKind = ApplicationRecord.dry_pg_enum(:solution_kind, symbolize: true)
 
