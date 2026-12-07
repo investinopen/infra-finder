@@ -96,6 +96,8 @@ class User < ApplicationRecord
 
   def authenticated? = true
 
+  def backend_access? = has_any_admin_or_editor_access?
+
   alias has_accepted_terms? accepted_terms?
 
   def has_unaccepted_terms? = !has_accepted_terms?

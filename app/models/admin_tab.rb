@@ -11,8 +11,6 @@ class AdminTab < Support::FrozenRecordHelpers::AbstractRecord
     required(:property_names).array(:string) { filled? }
 
     required(:property_wrappers).value(:property_wrappers)
-
-    required(:tab_wrapper).value(:tab_wrapper)
   end
 
   calculates! :property_wrappers do |record|
@@ -23,16 +21,7 @@ class AdminTab < Support::FrozenRecordHelpers::AbstractRecord
     end.uniq
   end
 
-  calculates! :tab_wrapper do |record|
-    SolutionProperties::Admin::TabWrapper.new record["name"], record["property_wrappers"]
-  end
-
   self.primary_key = :name
 
   add_index :name, unique: true
-
-  class << self
-    # @return [<SolutionProperties::Admin::TabWrapper>]
-    def wrapped_tabs = pluck(:tab_wrapper)
-  end
 end

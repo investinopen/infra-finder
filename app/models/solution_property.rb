@@ -80,7 +80,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     # Values the public site does not show: `true`, or `financial` for financial
     # numbers that become public once the solution approves publishing them.
     required(:hidden).value(included_in?: [true, false, "financial"])
-    required(:skip_admin).value(:bool)
     required(:skip_csv_export).value(:bool)
 
     # Overrides whether an empty value counts toward a solution's empty properties.
@@ -158,7 +157,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   default_attributes!(
     exported: false,
     required: false,
-    skip_admin: false,
     skip_csv_export: false,
     meta: false,
     description: nil,
@@ -371,8 +369,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   scope :with_standard_kind, -> { where(kind: SolutionPropertyKind.standard_kinds) }
   scope :with_non_standard_kind, -> { where(kind: SolutionPropertyKind.non_standard_kinds) }
 
-  scope :should_be_in_admin_form, -> { in_use.sans_meta.sans_implementation_links.where(skip_admin: false) }
-
   scope :default_standard, -> { in_use.with_standard_kind.sans_meta }
   scope :standard_options, -> { in_use.where(kind: :single_option).by_vocab_name(STANDARD_VOCABS) }
   scope :standard, -> { default_standard.pluck(:name).concat(standard_options.pluck(:name)).then { |name| where(name:) } }
@@ -382,14 +378,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
 
   scope :with_presence_required, -> { in_use.sans_meta.where(required: true) }
   scope :with_max_length, -> { in_use.where.not(max_length: nil) }
-
-  AUTO_EXCLUDE_CSV_KINDS = %i[
-    implementation
-    standard
-    store_model_input
-  ].freeze
-
-  scope :expected_to_handle_in_csv, -> { in_use.where(skip_csv_export: false).where.not(kind: AUTO_EXCLUDE_CSV_KINDS) }
 
   EXCLUDED_EXTRACTIONS = %w[
     name
@@ -587,14 +575,10 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     end
   end
 
-  # @!group Accessor Logic
-
   # @return [SolutionProperties::Accessors::AbstractAccessor]
   def accessor(**options)
     accessor_klass.new(self, **options)
   end
-
-  # @!endgroup
 
   INTAKE_SKIPPED_PRESENCE = %w[
     board_structures
@@ -735,20 +719,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     end
 
     # @!group Base Groupings
-
-    # @param [:actual, :draft] kind
-    # @return [<String>]
-    def admin_fields_for(kind)
-      should_be_in_admin_form.pluck(:name).tap do |fields|
-        implementation_names = Implementation.pluck(:name)
-
-        if kind == :actual
-          fields << find("publication").name << find("provider_name").name
-        end
-
-        fields.concat(implementation_names)
-      end.uniq.sort.freeze
-    end
 
     # @return [<Symbol>]
     def attachment_values

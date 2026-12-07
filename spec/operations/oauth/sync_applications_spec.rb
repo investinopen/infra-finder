@@ -1,14 +1,12 @@
 # frozen_string_literal: true
 
 RSpec.describe OAuth::SyncApplications, type: :operation do
+  include Anyway::Testing::Helpers
+
   around do |example|
-    original = ENV.fetch("LOCATIONS_ADMIN_SPA", nil)
-
-    ENV["LOCATIONS_ADMIN_SPA"] = admin_spa
-
-    example.run
-  ensure
-    ENV["LOCATIONS_ADMIN_SPA"] = original
+    with_env("LOCATIONS_ADMIN_SPA" => admin_spa) do
+      example.run
+    end
   end
 
   let(:application) { OAuth::Application.find_by!(uid: OidcConfig.admin_spa_client_id) }
@@ -16,8 +14,10 @@ RSpec.describe OAuth::SyncApplications, type: :operation do
   context "without an admin SPA" do
     let(:admin_spa) { "" }
 
-    it "does nothing" do
-      expect_calling.to succeed.with(nil)
+    it "raises an error" do
+      expect do
+        operation.call
+      end.to raise_error(Anyway::Config::ValidationError, /admin_spa/)
     end
   end
 

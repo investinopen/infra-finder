@@ -30,4 +30,3 @@ ActiveSupport::Inflector.inflections(:en) do |inflect|
 end
 
 ActiveModel::Validations::URLValidator = ActiveModel::Validations::UrlValidator
-Formtastic::Inputs::URLInput = Formtastic::Inputs::UrlInput
