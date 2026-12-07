@@ -18,7 +18,19 @@ Rails.application.routes.draw do
 
   get "/admin/login", to: redirect("/sign-in")
 
-  ActiveAdmin.routes(self)
+  namespace :admin do
+    resource :dashboard, only: %i[show]
+
+    resources :notifications, only: %i[index]
+
+    resources :solutions, only: %i[index show] do
+      resources :drafts, only: %i[show]
+    end
+
+    resources :solution_intakes, only: %i[index show]
+
+    root to: "dashboards#show"
+  end
 
   post "/graphql", to: "graphql#execute", as: :graphql
 

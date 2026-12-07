@@ -5,17 +5,6 @@ __metadata:
   version: 10
   cacheKey: 10c0
 
-"@activeadmin/activeadmin@npm:^3.5.2":
-  version: 3.5.2
-  resolution: "@activeadmin/activeadmin@npm:3.5.2"
-  dependencies:
-    jquery: "npm:^3.7.1 || ^4.0.0"
-    jquery-ui: "npm:^1.14.2"
-    jquery-ujs: "npm:^1.2.2"
-  checksum: 10c0/bda9bfcb0f7bb679f1b76a616edcc7dcb48d3afbbcc56e460b6f9c2aa00c2ccfd094f1b8a2502b662a8fb7fc710baa9e317c3a3129753ada212bb8f200f2f1e1
-  languageName: node
-  linkType: hard
-
 "@alloc/quick-lru@npm:^5.2.0":
   version: 5.3.0
   resolution: "@alloc/quick-lru@npm:5.3.0"
@@ -1487,7 +1476,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "infra-finder@workspace:."
   dependencies:
-    "@activeadmin/activeadmin": "npm:^3.5.2"
     "@castiron/style-mixins": "npm:^2.0.0"
     "@hotwired/stimulus": "npm:^3.2.2"
     "@hotwired/turbo": "npm:^8.0.3"
@@ -1499,8 +1487,6 @@ __metadata:
     "@tailwindcss/typography": "npm:^0.5.10"
     autoprefixer: "npm:^10.4.18"
     esbuild: "npm:^0.20.1"
-    jquery: "npm:^3.7.1"
-    jquery-ui-bundle: "npm:1.12.1-migrate"
     npm-run-all: "npm:^4.1.5"
     postcss: "npm:^8.4.35"
     postcss-cli: "npm:^11.0.0"
@@ -1508,7 +1494,6 @@ __metadata:
     postcss-mixins: "npm:^10.0.0"
     postcss-nesting: "npm:^12.1.0"
     sass: "npm:^1.71.0"
-    select2: "npm:^4.1.0-rc.0"
     tailwindcss: "npm:^3.4.1"
     tom-select: "npm:^2.6.2"
   languageName: unknown
@@ -1817,45 +1802,6 @@ __metadata:
   bin:
     jiti: bin/jiti.js
   checksum: 10c0/77b61989c758ff32407cdae8ddc77f85e18e1a13fc4977110dbd2e05fc761842f5f71bce684d9a01316e1c4263971315a111385759951080bbfe17cbb5de8f7a
-  languageName: node
-  linkType: hard
-
-"jquery-ui-bundle@npm:1.12.1-migrate":
-  version: 1.12.1-migrate
-  resolution: "jquery-ui-bundle@npm:1.12.1-migrate"
-  checksum: 10c0/5874bb6d1f5f7b0de10adcbfbb6cb54b216c580b39f059a6e52424dbb01466cd4c5d8d4c45fb8811d2791fcff3c3b46151c71dc49318eaa4233379a108d739d6
-  languageName: node
-  linkType: hard
-
-"jquery-ui@npm:^1.14.2":
-  version: 1.14.2
-  resolution: "jquery-ui@npm:1.14.2"
-  dependencies:
-    jquery: "npm:>=1.12.0 <5.0.0"
-  checksum: 10c0/83b65744c4f4f2e9fa12833feb76c964f9565ef8301ef4e224e93e6c867e10a45d7da3e93bc7bcaec5227a61e09a2a6d1ce0198d9c38de08e4ada3d53a628615
-  languageName: node
-  linkType: hard
-
-"jquery-ujs@npm:^1.2.2":
-  version: 1.2.3
-  resolution: "jquery-ujs@npm:1.2.3"
-  peerDependencies:
-    jquery: ">=1.8.0"
-  checksum: 10c0/3ae70de58496e9df65c3939464ebc449648bdd8078bbf5b9df1f32536e9d7482337a2e1de79bc9e7511ee7c3ef04ed8d5228f9344c1f52673bc32f0a5bd0d90f
-  languageName: node
-  linkType: hard
-
-"jquery@npm:>=1.12.0 <5.0.0, jquery@npm:^3.7.1 || ^4.0.0":
-  version: 4.0.0
-  resolution: "jquery@npm:4.0.0"
-  checksum: 10c0/06d8d0f51121af5a691f8b59c74823157bb5b60eea915b30eaa920d6c0ffd91e60ba81e9b97bd8203f331f9dd8d0ec9a4b010935ea314bdd2f15453c29bc780b
-  languageName: node
-  linkType: hard
-
-"jquery@npm:^3.7.1":
-  version: 3.7.1
-  resolution: "jquery@npm:3.7.1"
-  checksum: 10c0/808cfbfb758438560224bf26e17fcd5afc7419170230c810dd11f5c1792e2263e2970cca8d659eb84fcd9acc301edb6d310096e450277d54be4f57071b0c82d9
   languageName: node
   linkType: hard
 
@@ -2607,13 +2553,6 @@ __metadata:
   bin:
     sass: sass.js
   checksum: 10c0/f43dafaf582526bece2e854f73eecab433300b641468e56966ed97717e7eb06db2c010f8b6bdfccd6ff6b4c07083732ef0d524dfe12a1a19e9e5c953083c06a6
-  languageName: node
-  linkType: hard
-
-"select2@npm:^4.1.0-rc.0":
-  version: 4.1.0
-  resolution: "select2@npm:4.1.0"
-  checksum: 10c0/4cb595600e91a319473013ffdf37cc14cfdb31ba3c0a930a0b652cbd924abccce17b1f45630d073da18ad820ecd402420c57355b15b045e683ef0a96783eaf1d
   languageName: node
   linkType: hard
 

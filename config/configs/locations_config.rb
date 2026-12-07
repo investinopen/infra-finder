@@ -15,10 +15,25 @@ class LocationsConfig < ApplicationConfig
 
   coerce_types allow_local_admin: :boolean
 
+  required :root, :admin_spa
+
+  # @return [URI]
+  attr_reader :admin_spa_uri
+
+  # @return [URI, nil]
+  attr_reader :local_admin_uri
+
+  def initialize(...)
+    super
+
+    @admin_spa_uri = URI(admin_spa)
+    @local_admin_uri = URI(local_admin) if local_admin.present? && allow_local_admin?
+  end
+
   memoize def admin_origins
     [].tap do |a|
       a << root_origin
-      a << admin_spa_origin if admin_spa?
+      a << admin_spa_origin
       a << local_admin_origin if allow_local_admin?
     end.uniq
   end
@@ -42,6 +57,11 @@ class LocationsConfig < ApplicationConfig
     return "*" unless admin_spa?
 
     URI(admin_spa).origin
+  end
+
+  # @return [Hash] URL options for the admin SPA
+  memoize def admin_spa_url_options
+    url_options_for admin_spa
   end
 
   def local_admin_origin = URI(local_admin).origin

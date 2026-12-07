@@ -12,6 +12,7 @@ development:
 
 test:
   <<: *default
+  admin_spa: "http://localhost:3000"
 
 staging:
   <<: *default

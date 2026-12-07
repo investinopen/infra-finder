@@ -21,6 +21,10 @@ RSpec.describe "OpenID Provider", type: :request, default_auth: true do
 
   let(:code_challenge) { Base64.urlsafe_encode64(Digest::SHA256.digest(code_verifier), padding: false) }
 
+  let(:admin_spa_routes) { InfraFinder::Container["admin.routes"] }
+
+  let(:admin_spa_root_url) { admin_spa_routes.root_url }
+
   def authorize!(**params)
     get "/oauth/authorize", params: {
       client_id: application.uid,
@@ -174,7 +178,7 @@ RSpec.describe "OpenID Provider", type: :request, default_auth: true do
 
       post user_session_path, params: { user: { email: admin.email, password: "123456" } }
 
-      expect(response).to redirect_to("#{LocationsConfig.root}/admin")
+      expect(response).to redirect_to(admin_spa_root_url.delete_suffix(?/))
     end
 
     it "keeps token sessions when prompt=login asks for the password again" do

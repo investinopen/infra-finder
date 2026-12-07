@@ -8,12 +8,6 @@ module Admin
 
     Comment = ModelInstance("ActiveAdmin::Comment") | ModelInstance("Comment")
 
-    CSVBuilder = Types.Instance(::ActiveAdmin::CSVBuilder)
-
-    CSVScope = Symbol.default(:private).enum(:public, :private)
-
-    CSVScopeSkips = Hash.map(CSVScope, Array.of(Symbol)).default { CSVScope.values.index_with { [].freeze }.freeze }
-
     MutationVerb = Coercible::Symbol.enum(:create, :update, :destroy)
   end
 end

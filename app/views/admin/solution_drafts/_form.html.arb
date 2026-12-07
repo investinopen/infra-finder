@@ -1,9 +1,0 @@
-active_admin_form_for [:admin, resource.solution, resource], builder: Admin::EnhancedFormBuilder do |f|
-  f.semantic_errors *f.object.errors.map(&:attribute).uniq
-
-  tabs do
-    InfraFinder::Container["solution_properties.admin.render"].(render_mode: :form, solution_kind: :draft, view_context: self, form: f).value!
-  end
-
-  f.actions
-end
