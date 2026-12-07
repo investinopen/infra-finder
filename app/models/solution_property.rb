@@ -7,6 +7,7 @@
 class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   include ActiveModel::Validations
   include Comparable
+  include Dry::Core::Memoizable
   include Support::Typing
 
   SOURCE_KINDS = SolutionProperties::Types::SourceKind.values.freeze
@@ -46,6 +47,10 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     currencies
   ].freeze
 
+  # `implementation_property` is a flat link URL for CSVs and imports
+  # that is stored in its implementation's links.
+  GRAPHQL_SKIPPED_KINDS = %i[implementation_property].freeze
+
   type_registry SolutionProperties::TypeRegistry
 
   schema! do
@@ -73,14 +78,14 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     # them when exporting / importing, etc.
     optional(:ext_name).filled(:string)
     required(:be_label).filled(:string)
-    optional(:be_position).maybe(:integer)
-    optional(:be_section).maybe(:string)
-    optional(:fe_label).maybe(:string)
-    optional(:fe_section).maybe(:string)
+
+    required(:graphql_skipped).value(:bool)
+    required(:graphql_field_name).maybe(:string) { filled? }
+
     # Values the public site does not show: `true`, or `financial` for financial
     # numbers that become public once the solution approves publishing them.
-    required(:hidden).value(included_in?: [true, false, "financial"])
-    required(:skip_csv_export).value(:bool)
+    required(:hidden).value(:hidden_value)
+    required(:hidden_rule).maybe(:hidden_rule)
 
     # Overrides whether an empty value counts toward a solution's empty properties.
     # @see Solutions::EmptyPropertiesCounter
@@ -108,6 +113,8 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     optional(:structured_header).maybe(:symbol)
 
     required(:property_kind).value(SolutionPropertyKind::Type)
+
+    optional(:scalar_kind).maybe(:scalar_kind)
 
     required(:counted_when_empty).value(:bool)
 
@@ -151,19 +158,19 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     required(:skip_for_draft).value(:bool)
     required(:skip_for_intake).value(:bool)
 
+    required(:value_type_klass).maybe(:class)
+
     # @!endgroup Calculated attributes
   end
 
   default_attributes!(
     exported: false,
     required: false,
-    skip_csv_export: false,
     meta: false,
     description: nil,
     hidden: false,
     vocab_name: nil,
-    association_name: nil,
-    scalar_kind: nil
+    association_name: nil
   )
 
   calculates! :attribute_name do |record|
@@ -201,6 +208,22 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     record["for_implementation"] && record["implementation_property"].present? && record["implementation_property"] != "enum"
   end
 
+  calculates! :graphql_skipped do |record|
+    record["kind"].in?(GRAPHQL_SKIPPED_KINDS)
+  end
+
+  calculates! :graphql_field_name do |record|
+    next nil if record["graphql_skipped"]
+
+    if record["association_name"].present?
+      record["association_name"]
+    elsif record["kind"] == :implementation
+      record["name"]
+    else
+      record["attribute_name"]
+    end.camelize(:lower)
+  end
+
   calculates! :property_kind do |record|
     SolutionPropertyKind.find(record["kind"])
   end
@@ -217,6 +240,14 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
 
   calculates! :has_vocab do |record|
     record["vocab"].present?
+  end
+
+  calculates! :hidden_rule do |record|
+    SolutionProperties::Types::HiddenRuleValue[record["hidden"]]
+  end
+
+  calculates! :scalar_kind do |record|
+    record["property_kind"].scalar_kind
   end
 
   calculates! :accepts_other do |record|
@@ -312,12 +343,36 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     record["only_for_actual"] || record["only_for_draft"]
   end
 
+  calculates! :value_type_klass do |record|
+    next nil if record["implementation_subproperty"]
+
+    next SolutionProperties::ValueTypes::Association if record["association_name"].present?
+
+    kind = record.fetch("kind").to_sym
+    vocab = record["vocab"]
+
+    case kind
+    in :single_option | :multi_option if vocab&.uses_model?
+      SolutionProperties::ValueTypes::Vocabulary
+    in :enum | :implementation_enum | :single_option
+      SolutionProperties::ValueTypes::Enum
+    in :store_model_list
+      SolutionProperties::ValueTypes::StructuredList
+    in :implementation
+      SolutionProperties::ValueTypes::Implementation
+    else
+      SolutionProperties::ValueTypes::Scalar
+    end
+  end
+
   self.primary_key = :name
 
   add_index :name, unique: true
   add_index :ext_name, unique: true
 
   scope :in_use, -> { all }
+
+  scope :in_graphql, -> { in_use.where(graphql_skipped: false) }
 
   scope :attachments, -> { in_use.where(kind: :attachment) }
 
@@ -357,7 +412,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   scope :only_for_actual, -> { only_for(:actual) }
   scope :only_for_draft, -> { only_for(:draft) }
 
-  scope :sans_implementation_links, -> { where.not(implementation_property: %w[link links]) }
   scope :sans_meta, -> { where(meta: false) }
   scope :meta, -> { where(meta: true) }
 
@@ -440,19 +494,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     I18n.t(path, **options)
   end
 
-  # @!attribute [r] input_options
-  # @return [Hash]
-  def input_options
-    {
-      as: input_kind,
-      label: input_label,
-      hint: input_hint,
-      input_html: property_kind.input_html,
-    }.compact.reverse_merge(property_kind.input_options).tap do |opts|
-      opts[:end_year] = Date.current.year if :start_year.in?(opts)
-    end
-  end
-
   # @param [ControlledVocabularies::Types::SourceKind] kind
   def only_for?(kind) = only == kind.to_sym
 
@@ -482,28 +523,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
 
   def has_structured_header? = structured_header?
 
-  # Kinds that have no GraphQL field of their own: `standard` properties are
-  # not real attributes, and `implementation_property` is a flat link URL for
-  # CSVs and imports that is stored in its implementation's links.
-  GRAPHQL_SKIPPED_KINDS = %i[standard implementation_property].freeze
-
-  # Kinds left out of the GraphQL property metadata: `standard` properties hold
-  # no value, and `implementation_property` is stored in its implementation.
-  GRAPHQL_METADATA_EXCLUDED_KINDS = %i[standard implementation_property].freeze
-
-  # The GraphQL field that holds this property's value, if it has one.
-  #
-  # @see Types::SolutionInterfaceType
-  # @see Types::SolutionPropertyType#field_name
-  # @return [String, nil]
-  def graphql_field_name
-    return association_name.camelize(:lower) if association_name.present? && association_exists?
-
-    return if kind.in?(GRAPHQL_SKIPPED_KINDS) || !exists?
-
-    (kind == :implementation ? name : attribute_name).camelize(:lower)
-  end
-
   # @return [Boolean] whether every solution model has {#association_name}
   def association_exists?
     SOURCE_KINDS.all? { self.class.solution_record_for(_1).class.reflect_on_association(association_name.to_sym).present? }
@@ -521,12 +540,11 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     end
   end
 
-  # @see SolutionProperties::ValueType.for
-  # @return [SolutionProperties::ValueType::Scalar, SolutionProperties::ValueType::Enum,
-  #   SolutionProperties::ValueType::Vocabulary, SolutionProperties::ValueType::Association,
-  #   SolutionProperties::ValueType::StructuredList, SolutionProperties::ValueType::Implementation, nil]
-  def value_type
-    SolutionProperties::ValueType.for(self)
+  # @return [SolutionProperties::ValueTypes::Scalar, SolutionProperties::ValueTypes::Enum,
+  #   SolutionProperties::ValueTypes::Vocabulary, SolutionProperties::ValueTypes::Association,
+  #   SolutionProperties::ValueTypes::StructuredList, SolutionProperties::ValueTypes::Implementation]
+  memoize def value_type
+    value_type_klass&.new(self)
   end
 
   # @return [String]
@@ -553,32 +571,24 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   end
 
   # @return [SolutionProperty, nil]
-  def free_input_property
-    memoize :free_input_property do
-      SolutionProperty.find(free_input_name.to_s) if free_input_name?
-    end
+  memoize def free_input_property
+    SolutionProperty.find(free_input_name.to_s) if free_input_name?
   end
 
   # @return [SolutionProperty, nil]
-  def other_property
-    memoize :other_property do
-      return unless accepts_other?
+  memoize def other_property
+    return unless accepts_other?
 
-      SolutionProperty.find(free_input_name.to_s)
-    end
+    SolutionProperty.find(free_input_name.to_s)
   end
 
   # @return [SolutionProperty, nil]
-  def owner_property
-    memoize :owner_property do
-      SolutionProperty.find(owner) if owner?
-    end
+  memoize def owner_property
+    SolutionProperty.find(owner) if owner?
   end
 
   # @return [SolutionProperties::Accessors::AbstractAccessor]
-  def accessor(**options)
-    accessor_klass.new(self, **options)
-  end
+  def accessor(**options) = accessor_klass.new(self, **options)
 
   INTAKE_SKIPPED_PRESENCE = %w[
     board_structures
@@ -667,8 +677,6 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   end
 
   class << self
-    include Dry::Core::Memoizable
-
     # The properties a draft overrides, in display order. Names no longer in use
     # (from older drafts) are skipped.
     #
@@ -677,9 +685,7 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     def changed_by(draft)
       names = draft.draft_overrides.map(&:to_s)
 
-      in_use.to_a.sort.select do |prop|
-        next false if prop.kind.in?(GRAPHQL_METADATA_EXCLUDED_KINDS)
-
+      for_graphql.select do |prop|
         names.intersect?([prop.name, prop.attribute_name.to_s, prop.input_attr.to_s])
       end
     end
@@ -768,6 +774,11 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
     # @!endgroup
 
     # @!group Composite Groupings
+
+    # @return [<SolutionProperty>]
+    def for_graphql
+      @for_graphql ||= in_graphql.to_a.sort
+    end
 
     # @return [<Symbol>]
     def has_many_associations

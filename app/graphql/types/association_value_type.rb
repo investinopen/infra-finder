@@ -1,14 +1,26 @@
 # frozen_string_literal: true
 
 module Types
-  # @see SolutionProperties::ValueType::Association
+  # @see SolutionProperties::ValueTypes::Association
   class AssociationValueType < Types::BaseObject
     graphql_name "AssociationValue"
 
-    description "A reference to another record, such as the solution's provider."
+    description <<~TEXT
+    A reference to another record, such as the solution's provider.
+    TEXT
 
-    field :type_name, String, null: false, description: "The GraphQL type of the referenced record, e.g. `Provider`."
+    implements ::Types::SolutionPropertyValueDetailsType
 
-    field :multiple, Boolean, null: false, description: "Whether more than one record can be referenced."
+    field :type_name, String, null: false do
+      description <<~TEXT
+      The GraphQL type of the referenced record, e.g. `Provider`.
+      TEXT
+    end
+
+    field :multiple, Boolean, null: false do
+      description <<~TEXT
+      Whether more than one record can be referenced.
+      TEXT
+    end
   end
 end

@@ -49,22 +49,6 @@
   fe_label: N/A
   fe_section: 000 AUTO
   input: none
-- name: approval_status
-  code: 3
-  attr:
-  kind: :standard
-  meta: true
-  description: |-
-    Status of the submission in the approval workflow.
-  exported: false
-  required: false
-  skip_csv_export: true
-  ext_name: approval_status
-  be_label: N/A
-  be_position: 0
-  fe_label: N/A
-  fe_section: 000 PRIVATE
-  input: none
 - name: first_name
   code: 5
   attr:
@@ -118,23 +102,6 @@
   fe_label: N/A
   fe_section: 000 PRIVATE
   input: text
-- name: confirmation
-  code: 93
-  attr:
-  kind: :standard
-  meta: true
-  description: Indication from the submitter that they understand terms and conditions
-    of submitting the form.
-  exported: false
-  required: false
-  skip_admin: true
-  skip_csv_export: true
-  ext_name: confirmation
-  be_label: Confirmation
-  be_position: 0
-  fe_label: N/A
-  fe_section: 000 PRIVATE
-  input: none
 - name: member_count
   code: 78
   attr: member_count

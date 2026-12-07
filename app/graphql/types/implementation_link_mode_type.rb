@@ -7,8 +7,22 @@ module Types
     How many supporting links an implementation takes.
     TEXT
 
-    value "NONE", description: "No links."
-    value "SINGLE", description: "One link."
-    value "MANY", description: "Any number of links."
+    value "NONE", value: "none" do
+      description <<~TEXT
+      No links.
+      TEXT
+    end
+
+    value "SINGLE", value: "single" do
+      description <<~TEXT
+      One link.
+      TEXT
+    end
+
+    value "MANY", value: "many" do
+      description <<~TEXT
+      Any number of links.
+      TEXT
+    end
   end
 end

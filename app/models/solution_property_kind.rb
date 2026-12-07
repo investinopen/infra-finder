@@ -23,12 +23,18 @@ class SolutionPropertyKind < Support::FrozenRecordHelpers::AbstractRecord
     required(:assign_method).value(:assign_method)
     required(:diffable).value(:bool)
     required(:counts_when_empty).value(:bool)
+    optional(:scalar_kind).maybe(:scalar_kind)
+    required(:scalar).value(:bool)
     required(:standard).value(:bool)
     optional(:input_kind).maybe(:symbol)
     optional(:input_html).maybe(:hash)
     optional(:input_options).maybe(:hash)
     optional(:connection_mode).maybe(:connection_mode)
     required(:differ).value(:string)
+  end
+
+  calculates! :scalar do |record|
+    record["scalar_kind"].present?
   end
 
   default_attributes!(

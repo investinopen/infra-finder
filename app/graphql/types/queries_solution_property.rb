@@ -10,21 +10,23 @@ module Types
     TEXT
 
     field :solution_properties, [::Types::SolutionPropertyType, { null: false }], null: false do
-      description "Every solution property that holds a value, in property order."
+      description <<~TEXT
+      Every solution property that holds a value, in property order.
+      TEXT
     end
 
     field :solution_property_tabs, [::Types::SolutionPropertyTabType, { null: false }], null: false do
-      description "The solution form's tabs, in order."
+      description <<~TEXT
+      The solution form's tabs, in order.
+      TEXT
     end
 
+    # @see SolutionProperty.for_graphql
     # @return [<SolutionProperty>]
-    def solution_properties
-      SolutionProperty.in_use.to_a.sort.reject { _1.kind.in?(SolutionProperty::GRAPHQL_METADATA_EXCLUDED_KINDS) }
-    end
+    def solution_properties = SolutionProperty.for_graphql
 
+    # @see AdminTab.for_graphql
     # @return [<AdminTab>]
-    def solution_property_tabs
-      AdminTab.all.to_a
-    end
+    def solution_property_tabs = AdminTab.for_graphql
   end
 end
