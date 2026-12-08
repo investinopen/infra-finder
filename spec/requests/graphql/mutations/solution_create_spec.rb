@@ -6,7 +6,9 @@ RSpec.describe Mutations::SolutionCreate, type: :request, graphql: :mutation do
     solutionCreate(input: $input) {
       solution {
         name
-        provider { name }
+        provider {
+          name
+        }
       }
       ... ErrorFragment
     }

@@ -111,4 +111,10 @@ class SolutionDraft < ApplicationRecord
   def inherit_draft_number!
     self.draft_number = next_draft_number
   end
+
+  class << self
+    # @param [User] user
+    # @return [ActiveRecord::Relation<SolutionDraft>]
+    def with_editor_access_for(user) = joins(:solution).merge(Solution.with_editor_access_for(user))
+  end
 end

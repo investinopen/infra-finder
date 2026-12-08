@@ -14,6 +14,7 @@ module Events
     #
     # @see .default_record_for
     RECORD_DERIVATION_KEYS = %i[
+      comment
       solution_intake
       solution_draft
       solution
@@ -83,6 +84,8 @@ module Events
 
     def handle!(input)
       case input
+      in ::Comment => comment
+        handle! comment.commentable
       in ::SolutionIntake => intake
         handle_intake!(intake)
       in ::SolutionDraft => draft

@@ -38,6 +38,8 @@ class SolutionPropertiesGenerator < Rails::Generators::Base
 
   # @return [void]
   def generate_graphql_enums!
+    template "graphql_property_name.rb.tt", Rails.root.join("app", "graphql", "types", "property_name_type.rb")
+
     graphql_enums.each do |enum|
       @graphql_enum = enum
 

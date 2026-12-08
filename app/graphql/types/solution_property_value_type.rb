@@ -14,7 +14,7 @@ module Types
 
     class << self
       # @return [Class]
-      def resolve_type(object, _context) = object.class.graphql_node_type
+      def resolve_type(object, _context) = object.graphql_object_type
     end
   end
 end

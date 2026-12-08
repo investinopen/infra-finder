@@ -7,10 +7,12 @@ module Events
     attribute? :admins, Types::Bool.default(false)
     attribute? :editors, Types::Bool.default(false)
     attribute? :associated, Types::Bool.default(false)
+    attribute? :comments, Types::Bool.default(false)
 
     alias admins? admins
     alias editors? editors
     alias associated? associated
+    alias comments? comments
 
     # @param [Hash] new_options the options to merge in
     # @return [Events::RecipientsOptions] a new instance with the given options merged in

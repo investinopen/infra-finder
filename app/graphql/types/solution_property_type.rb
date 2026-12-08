@@ -14,6 +14,12 @@ module Types
       description "The property's internal name."
     end
 
+    field :name, Types::PropertyNameType, null: false do
+      description <<~TEXT
+      An enum that can be used to identify the property and reference it elsewhere.
+      TEXT
+    end
+
     field :field_name, String, null: true, method: :graphql_field_name do
       description <<~TEXT
       The field that holds the value: on `SolutionInterface`, or on `Solution` for properties only
@@ -27,6 +33,12 @@ module Types
 
     field :hint, String, null: true do
       description "Help text for editors."
+    end
+
+    field :reference, ::Types::PropertyReferenceType, null: true do
+      description <<~TEXT
+      The property's persisted reference, if available.
+      TEXT
     end
 
     field :required, Boolean, null: false do
@@ -46,5 +58,9 @@ module Types
 
     # @return [<String>]
     def available_on = ::SolutionProperty::SOURCE_KINDS.reject { object.skip_for?(_1) }.map(&:to_s)
+
+    def reference
+      load_record_with(::PropertyReference, object.name, find_by: :name)
+    end
   end
 end

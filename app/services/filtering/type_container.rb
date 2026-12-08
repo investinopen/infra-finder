@@ -15,7 +15,17 @@ module Filtering
 
     tc.add! :time_match, Filtering::Inputs::TimeMatch
 
+    tc.add! :commentable, ::Commentable::Type.gql_loads("::Types::CommentableType")
+
+    tc.add! :commentables, ::Commentable::List.gql_loads("::Types::CommentableType")
+
+    tc.add_enum! ::Types::CommenterIdentityType
+    tc.add_enum! ::Types::DiscussionScopeType
+    tc.add_enum! ::Types::DiscussionStateType
+    tc.add_enum! ::Types::DiscussionSummaryStateType
+    tc.add_enum! ::Types::DiscussionTargetType
     tc.add_enum! ::Types::InvitationStateType
+    tc.add_enum! ::Types::PropertyNameType
     tc.add_enum! ::Types::PublicationType
     tc.add_enum! ::Types::SolutionClaimStateType
     tc.add_enum! ::Types::SolutionDraftStateType
@@ -24,6 +34,8 @@ module Filtering
     tc.add_enum! ::Types::SolutionIntakeStateType
     tc.add_enum! ::Types::UserKindType
 
+    tc.add_model! ::Comment
+    tc.add_model! ::PropertyReference
     tc.add_model! ::Provider
     tc.add_model! ::Solution
     tc.add_model! ::SolutionCategory

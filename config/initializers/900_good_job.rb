@@ -72,6 +72,13 @@ Rails.application.configure do
       description: "Refresh counter caches for solution options",
       set: { priority: 900 },
     },
+
+    summarize_discussions: {
+      cron: "*/5 * * * *",
+      class: "Discussions::SummarizeJob",
+      description: "Summarize discussions",
+      set: { priority: 500 },
+    }
   }
 
   config.good_job.dashboard_default_locale = :en

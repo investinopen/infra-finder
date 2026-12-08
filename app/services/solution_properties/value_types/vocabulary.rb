@@ -9,10 +9,14 @@ module SolutionProperties
       option :multiple, Types::Bool, default: proc { property.kind == :multi_option }
       option :other_property_key, Types::OptionalString, default: proc { property.other_property&.name }
 
+      delegate :name, to: :vocab, prefix: true
+
       private
 
+      def attrs_for_reference = super.merge(vocab_name:, multiple:, other_property_key:)
+
       def inspect_flags(scope:)
-        flags = [vocab.name]
+        flags = [vocab_name]
 
         flags << "multiple" if multiple
 

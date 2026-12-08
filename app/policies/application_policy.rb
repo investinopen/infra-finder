@@ -54,6 +54,10 @@ class ApplicationPolicy < ActionPolicy::Base
 
   def update? = super_admin?
 
+  def discuss? = has_any_admin_access?
+
+  def comment? = has_any_admin_access?
+
   def destroy? = super_admin?
 
   def destroy_all? = super_admin?
@@ -146,6 +150,10 @@ class ApplicationPolicy < ActionPolicy::Base
   end
 
   # @!endgroup Scope Resolution
+
+  def allow_any_admin!
+    allow! if has_any_admin_access?
+  end
 
   # @return [void]
   def deny_anonymous!

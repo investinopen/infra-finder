@@ -136,6 +136,18 @@ COMMENT ON EXTENSION unaccent IS 'text search dictionary that removes accents';
 
 
 --
+-- Name: commenter_identity; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.commenter_identity AS ENUM (
+    'super_admin',
+    'admin',
+    'editor',
+    'unknown'
+);
+
+
+--
 -- Name: comparison_item_state; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -182,6 +194,50 @@ CREATE TYPE public.controlled_vocabulary_strategy AS ENUM (
     'currencies',
     'enum',
     'model'
+);
+
+
+--
+-- Name: discussion_scope; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.discussion_scope AS ENUM (
+    'general',
+    'property'
+);
+
+
+--
+-- Name: discussion_state; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.discussion_state AS ENUM (
+    'pending',
+    'resolved',
+    'reopened'
+);
+
+
+--
+-- Name: discussion_summary_state; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.discussion_summary_state AS ENUM (
+    'active',
+    'resolved',
+    'inactive'
+);
+
+
+--
+-- Name: discussion_target; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.discussion_target AS ENUM (
+    'solution',
+    'solution_draft',
+    'solution_intake',
+    'other'
 );
 
 
@@ -291,6 +347,26 @@ CREATE TYPE public.pricing_implementation_status AS ENUM (
     'considering',
     'not_planning',
     'no_direct_costs',
+    'unknown'
+);
+
+
+--
+-- Name: property_reference_kind; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.property_reference_kind AS ENUM (
+    'unknown'
+);
+
+
+--
+-- Name: property_reference_status; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.property_reference_status AS ENUM (
+    'active',
+    'orphaned',
     'unknown'
 );
 
@@ -719,6 +795,42 @@ CREATE TABLE public.business_forms (
 
 
 --
+-- Name: comments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.comments (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    scope public.discussion_scope DEFAULT 'general'::public.discussion_scope NOT NULL,
+    target public.discussion_target DEFAULT 'other'::public.discussion_target NOT NULL,
+    identity public.commenter_identity DEFAULT 'unknown'::public.commenter_identity NOT NULL,
+    commentable_type character varying NOT NULL,
+    commentable_id uuid NOT NULL,
+    discussion_id uuid NOT NULL,
+    property_reference_id uuid,
+    solution_id uuid,
+    solution_draft_id uuid,
+    solution_intake_id uuid,
+    user_id uuid,
+    edited boolean DEFAULT false NOT NULL,
+    admin_edited boolean DEFAULT false NOT NULL,
+    legacy boolean DEFAULT false NOT NULL,
+    body text DEFAULT ''::text NOT NULL,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT chk_general_comment_has_no_property CHECK (
+CASE
+    WHEN (scope = 'general'::public.discussion_scope) THEN (property_reference_id IS NULL)
+    ELSE true
+END),
+    CONSTRAINT chk_property_comment_has_property CHECK (
+CASE
+    WHEN (scope = 'property'::public.discussion_scope) THEN (property_reference_id IS NOT NULL)
+    ELSE true
+END)
+);
+
+
+--
 -- Name: community_engagement_activities; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -863,6 +975,85 @@ CREATE TABLE public.controlled_vocabulary_entries (
     mapping jsonb DEFAULT '{}'::jsonb NOT NULL,
     created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: discussion_summaries; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discussion_summaries (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    state public.discussion_summary_state DEFAULT 'inactive'::public.discussion_summary_state NOT NULL,
+    target public.discussion_target DEFAULT 'other'::public.discussion_target NOT NULL,
+    commentable_type character varying NOT NULL,
+    commentable_id uuid NOT NULL,
+    comments_count bigint DEFAULT 0 NOT NULL,
+    general_comments_count bigint DEFAULT 0 NOT NULL,
+    property_comments_count bigint DEFAULT 0 NOT NULL,
+    active_discussions_count bigint DEFAULT 0 NOT NULL,
+    pending_discussions_count bigint DEFAULT 0 NOT NULL,
+    resolved_discussions_count bigint DEFAULT 0 NOT NULL,
+    reopened_discussions_count bigint DEFAULT 0 NOT NULL,
+    last_commented_at timestamp without time zone,
+    last_resolved_at timestamp without time zone,
+    last_reopened_at timestamp without time zone,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: discussion_transitions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discussion_transitions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    discussion_id uuid NOT NULL,
+    initiator_type character varying,
+    initiator_id uuid,
+    most_recent boolean NOT NULL,
+    sort_key integer NOT NULL,
+    from_state public.discussion_state,
+    to_state public.discussion_state NOT NULL,
+    metadata jsonb,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: discussions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.discussions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    scope public.discussion_scope DEFAULT 'general'::public.discussion_scope NOT NULL,
+    state public.discussion_state DEFAULT 'pending'::public.discussion_state NOT NULL,
+    target public.discussion_target DEFAULT 'other'::public.discussion_target NOT NULL,
+    commentable_type character varying NOT NULL,
+    commentable_id uuid NOT NULL,
+    property_reference_id uuid,
+    solution_id uuid,
+    solution_draft_id uuid,
+    solution_intake_id uuid,
+    comments_count bigint DEFAULT 0 NOT NULL,
+    legacy boolean DEFAULT false NOT NULL,
+    last_commented_at timestamp without time zone,
+    last_reopened_at timestamp without time zone,
+    last_resolved_at timestamp without time zone,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT chk_general_discussion_has_no_property CHECK (
+CASE
+    WHEN (scope = 'general'::public.discussion_scope) THEN (property_reference_id IS NULL)
+    ELSE true
+END),
+    CONSTRAINT chk_property_discussion_has_property CHECK (
+CASE
+    WHEN (scope = 'property'::public.discussion_scope) THEN (property_reference_id IS NOT NULL)
+    ELSE true
+END)
 );
 
 
@@ -1284,6 +1475,25 @@ CREATE TABLE public.programming_languages (
     created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     bespoke_filter_position bigint
+);
+
+
+--
+-- Name: property_references; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.property_references (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    kind public.property_reference_kind DEFAULT 'unknown'::public.property_reference_kind NOT NULL,
+    status public.property_reference_status DEFAULT 'unknown'::public.property_reference_status NOT NULL,
+    comments_count bigint DEFAULT 0 NOT NULL,
+    discussions_count bigint DEFAULT 0 NOT NULL,
+    "position" bigint,
+    name public.citext NOT NULL,
+    details jsonb DEFAULT '{}'::jsonb NOT NULL,
+    value_type jsonb DEFAULT '{}'::jsonb NOT NULL,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
 
@@ -3692,6 +3902,14 @@ ALTER TABLE ONLY public.business_forms
 
 
 --
+-- Name: comments comments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT comments_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: community_engagement_activities community_engagement_activities_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -3753,6 +3971,30 @@ ALTER TABLE ONLY public.content_licenses
 
 ALTER TABLE ONLY public.controlled_vocabulary_entries
     ADD CONSTRAINT controlled_vocabulary_entries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discussion_summaries discussion_summaries_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussion_summaries
+    ADD CONSTRAINT discussion_summaries_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discussion_transitions discussion_transitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussion_transitions
+    ADD CONSTRAINT discussion_transitions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: discussions discussions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussions
+    ADD CONSTRAINT discussions_pkey PRIMARY KEY (id);
 
 
 --
@@ -3921,6 +4163,14 @@ ALTER TABLE ONLY public.primary_funding_sources
 
 ALTER TABLE ONLY public.programming_languages
     ADD CONSTRAINT programming_languages_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: property_references property_references_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.property_references
+    ADD CONSTRAINT property_references_pkey PRIMARY KEY (id);
 
 
 --
@@ -4884,6 +5134,20 @@ ALTER TABLE ONLY public.values_frameworks
 
 
 --
+-- Name: idx_discussion_transitions_parent_most_recent; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_discussion_transitions_parent_most_recent ON public.discussion_transitions USING btree (discussion_id, most_recent) WHERE most_recent;
+
+
+--
+-- Name: idx_discussion_transitions_parent_sort; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX idx_discussion_transitions_parent_sort ON public.discussion_transitions USING btree (discussion_id, sort_key);
+
+
+--
 -- Name: idx_on_accessibility_scope_id_2a0b373388; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5437,6 +5701,55 @@ CREATE UNIQUE INDEX index_business_forms_on_term ON public.business_forms USING 
 
 
 --
+-- Name: index_comments_on_commentable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_commentable ON public.comments USING btree (commentable_type, commentable_id);
+
+
+--
+-- Name: index_comments_on_discussion_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_discussion_id ON public.comments USING btree (discussion_id);
+
+
+--
+-- Name: index_comments_on_property_reference_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_property_reference_id ON public.comments USING btree (property_reference_id);
+
+
+--
+-- Name: index_comments_on_solution_draft_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_solution_draft_id ON public.comments USING btree (solution_draft_id);
+
+
+--
+-- Name: index_comments_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_solution_id ON public.comments USING btree (solution_id);
+
+
+--
+-- Name: index_comments_on_solution_intake_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_solution_intake_id ON public.comments USING btree (solution_intake_id);
+
+
+--
+-- Name: index_comments_on_user_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_comments_on_user_id ON public.comments USING btree (user_id);
+
+
+--
 -- Name: index_community_engagement_activities_bespoke_filter_ordering; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5595,6 +5908,69 @@ CREATE UNIQUE INDEX index_controlled_vocabulary_entries_on_name ON public.contro
 --
 
 CREATE INDEX index_controlled_vocabulary_entries_on_records_count ON public.controlled_vocabulary_entries USING btree (records_count);
+
+
+--
+-- Name: index_discussion_summaries_on_commentable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_discussion_summaries_on_commentable ON public.discussion_summaries USING btree (commentable_type, commentable_id);
+
+
+--
+-- Name: index_discussion_transitions_on_initiator; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussion_transitions_on_initiator ON public.discussion_transitions USING btree (initiator_type, initiator_id);
+
+
+--
+-- Name: index_discussions_on_commentable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussions_on_commentable ON public.discussions USING btree (commentable_type, commentable_id);
+
+
+--
+-- Name: index_discussions_on_property_reference_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussions_on_property_reference_id ON public.discussions USING btree (property_reference_id);
+
+
+--
+-- Name: index_discussions_on_solution_draft_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussions_on_solution_draft_id ON public.discussions USING btree (solution_draft_id);
+
+
+--
+-- Name: index_discussions_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussions_on_solution_id ON public.discussions USING btree (solution_id);
+
+
+--
+-- Name: index_discussions_on_solution_intake_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_discussions_on_solution_intake_id ON public.discussions USING btree (solution_intake_id);
+
+
+--
+-- Name: index_discussions_unique_for_general; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_discussions_unique_for_general ON public.discussions USING btree (commentable_type, commentable_id) WHERE (scope = 'general'::public.discussion_scope);
+
+
+--
+-- Name: index_discussions_unique_for_property; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_discussions_unique_for_property ON public.discussions USING btree (commentable_type, commentable_id, property_reference_id) WHERE (scope = 'property'::public.discussion_scope);
 
 
 --
@@ -6169,6 +6545,13 @@ CREATE UNIQUE INDEX index_programming_languages_on_slug ON public.programming_la
 --
 
 CREATE UNIQUE INDEX index_programming_languages_on_term ON public.programming_languages USING btree (term);
+
+
+--
+-- Name: index_property_references_on_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_property_references_on_name ON public.property_references USING btree (name);
 
 
 --
@@ -9329,6 +9712,14 @@ CREATE UNIQUE INDEX udx_solution_values_frameworks_single ON public.solution_val
 
 
 --
+-- Name: comments fk_rails_03de2dc08c; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_03de2dc08c FOREIGN KEY (user_id) REFERENCES public.users(id) ON DELETE SET NULL;
+
+
+--
 -- Name: session_records fk_rails_04f115a08a; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9406,6 +9797,14 @@ ALTER TABLE ONLY public.solution_draft_board_structures
 
 ALTER TABLE ONLY public.solution_intake_domain_relevances
     ADD CONSTRAINT fk_rails_0dca3227ec FOREIGN KEY (domain_relevance_id) REFERENCES public.domain_relevances(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discussions fk_rails_0e7a5ff7cf; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussions
+    ADD CONSTRAINT fk_rails_0e7a5ff7cf FOREIGN KEY (solution_intake_id) REFERENCES public.solution_intakes(id) ON DELETE CASCADE;
 
 
 --
@@ -9825,6 +10224,14 @@ ALTER TABLE ONLY public.solution_primary_funding_sources
 
 
 --
+-- Name: comments fk_rails_45e5b0e99a; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_45e5b0e99a FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_draft_hosting_strategies fk_rails_46367c0765; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9942,6 +10349,14 @@ ALTER TABLE ONLY public.solution_draft_preservation_standards
 
 ALTER TABLE ONLY public.solution_nonprofit_statuses
     ADD CONSTRAINT fk_rails_53ebbbe4f8 FOREIGN KEY (nonprofit_status_id) REFERENCES public.nonprofit_statuses(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discussions fk_rails_554fbcfaf0; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussions
+    ADD CONSTRAINT fk_rails_554fbcfaf0 FOREIGN KEY (property_reference_id) REFERENCES public.property_references(id) ON DELETE RESTRICT;
 
 
 --
@@ -10158,6 +10573,14 @@ ALTER TABLE ONLY public.solutions
 
 ALTER TABLE ONLY public.solution_draft_community_engagement_activities
     ADD CONSTRAINT fk_rails_74990b81fc FOREIGN KEY (community_engagement_activity_id) REFERENCES public.community_engagement_activities(id) ON DELETE CASCADE;
+
+
+--
+-- Name: comments fk_rails_750d1a8a36; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_750d1a8a36 FOREIGN KEY (discussion_id) REFERENCES public.discussions(id) ON DELETE SET NULL;
 
 
 --
@@ -10569,6 +10992,14 @@ ALTER TABLE ONLY public.solution_draft_programming_languages
 
 
 --
+-- Name: comments fk_rails_a8cfa49248; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_a8cfa49248 FOREIGN KEY (solution_draft_id) REFERENCES public.solution_drafts(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_drafts fk_rails_a937b670c8; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10670,6 +11101,14 @@ ALTER TABLE ONLY public.solution_business_forms
 
 ALTER TABLE ONLY public.solution_authentication_standards
     ADD CONSTRAINT fk_rails_b7b7c1db7d FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: comments fk_rails_b88e91bd64; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_b88e91bd64 FOREIGN KEY (property_reference_id) REFERENCES public.property_references(id) ON DELETE RESTRICT;
 
 
 --
@@ -10857,6 +11296,14 @@ ALTER TABLE ONLY public.invitations
 
 
 --
+-- Name: discussions fk_rails_cdce51f41e; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussions
+    ADD CONSTRAINT fk_rails_cdce51f41e FOREIGN KEY (solution_draft_id) REFERENCES public.solution_drafts(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_status_certifications fk_rails_cebff081d5; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10878,6 +11325,14 @@ ALTER TABLE ONLY public.solution_intake_user_contributions
 
 ALTER TABLE ONLY public.solution_domain_relevances
     ADD CONSTRAINT fk_rails_cf423a1bee FOREIGN KEY (domain_relevance_id) REFERENCES public.domain_relevances(id) ON DELETE CASCADE;
+
+
+--
+-- Name: discussions fk_rails_d02d7007ac; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussions
+    ADD CONSTRAINT fk_rails_d02d7007ac FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
 
 
 --
@@ -11097,6 +11552,22 @@ ALTER TABLE ONLY public.oauth_access_tokens
 
 
 --
+-- Name: discussion_transitions fk_rails_eeaa3b8abe; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.discussion_transitions
+    ADD CONSTRAINT fk_rails_eeaa3b8abe FOREIGN KEY (discussion_id) REFERENCES public.discussions(id) ON DELETE CASCADE;
+
+
+--
+-- Name: comments fk_rails_f049eecfb6; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.comments
+    ADD CONSTRAINT fk_rails_f049eecfb6 FOREIGN KEY (solution_intake_id) REFERENCES public.solution_intakes(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_intake_content_licenses fk_rails_f06b32116d; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11207,6 +11678,8 @@ ALTER TABLE ONLY public.solution_draft_integrations
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261207233834'),
+('20261207181549'),
 ('20261124221225'),
 ('20261124214710'),
 ('20261118222033'),

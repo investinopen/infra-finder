@@ -4,40 +4,28 @@
 class SolutionPolicy < ApplicationPolicy
   include Policies::HidesSolutionValues
 
-  def index?
-    admin_or_editor?
-  end
+  def index? = admin_or_editor?
 
-  def create?
-    has_any_admin_access?
-  end
+  def create? = has_any_admin_access?
 
-  def update?
-    has_any_admin_access?
-  end
+  def update? = has_any_admin_access?
 
-  def fetch_public?
-    has_any_admin_access?
-  end
+  def discuss? = admin_or_editor_for_record?
 
-  def create_draft?
-    admin_or_editor_for_record?
-  end
+  def comment? = admin_or_editor_for_record?
+
+  def fetch_public? = has_any_admin_access?
+
+  def create_draft? = admin_or_editor_for_record?
 
   # Published solutions are public, but their hidden values are for admins and editors.
   #
   # @return [Boolean]
-  def show_hidden?
-    admin_or_editor_for_record?
-  end
+  def show_hidden? = admin_or_editor_for_record?
 
-  def publish_all?
-    has_any_admin_access?
-  end
+  def publish_all? = has_any_admin_access?
 
-  def unpublish_all?
-    has_any_admin_access?
-  end
+  def unpublish_all? = has_any_admin_access?
 
   private
 

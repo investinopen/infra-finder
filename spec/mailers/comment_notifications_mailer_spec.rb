@@ -3,16 +3,13 @@
 RSpec.describe CommentNotificationsMailer, type: :mailer do
   describe "#created" do
     let_it_be(:solution) { FactoryBot.create(:solution) }
-    let_it_be(:author) { FactoryBot.create(:user) }
+    let_it_be(:user) { FactoryBot.create(:user) }
     let_it_be(:recipient) { FactoryBot.create(:user) }
 
-    let_it_be(:comment) do
-      ActiveAdmin::Comment.create!(
-        resource: solution,
-        author:,
-        body: "This is a test comment",
-        namespace: "admin"
-      )
+    let_it_be(:body) { "This is a test comment" }
+
+    let_it_be(:comment, refind: true) do
+      FactoryBot.create(:comment, commentable: solution, body:, user:)
     end
 
     let(:mail) do
@@ -32,11 +29,11 @@ RSpec.describe CommentNotificationsMailer, type: :mailer do
     end
 
     it "includes the comment body" do
-      expect(mail.body.encoded).to include("This is a test comment")
+      expect(mail.body.encoded).to include(body)
     end
 
     it "includes the author's name" do
-      expect(mail.body.encoded).to include(author.name)
+      expect(mail.body.encoded).to include(user.name)
     end
 
     it "includes a link to view the comment" do

@@ -15,20 +15,18 @@ class CommentNotificationsMailer < ApplicationMailer
   # @return [void]
   def extract_common_params!
     @comment = params.fetch(:comment)
-    @resource = @comment.resource
-    @author = @comment.author
+    @commentable = @comment.commentable
     @recipient = @user = params.fetch(:recipient)
 
-    @description = display_name_for(@resource)
+    @description = display_name_for(@commentable)
 
     @view_url = view_url_for(@comment)
   end
 
-  # @param [ActiveAdmin::Comment, Comment] comment
+  # @param [Comment] comment
   def view_url_for(comment)
-    # ActiveAdmin's comment panel uses this anchor for either class.
-    anchor = "active_admin_comment_#{comment.id}"
+    anchor = "comment_#{comment.id}"
 
-    admin_show_url_for(comment.resource, anchor:)
+    admin_show_url_for(comment.commentable, anchor:)
   end
 end

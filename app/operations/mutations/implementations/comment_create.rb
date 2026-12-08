@@ -6,6 +6,8 @@ module Mutations
     class CommentCreate < VOGMutations::Implementation
       use_contract! :comment_create
 
+      authorizes! :commentable, with: :comment?
+
       authorizes! :comment, with: :create?
 
       # @param [Comment] comment
@@ -17,12 +19,16 @@ module Mutations
         persist_model! comment, attach_to: :comment
 
         check_result! call_operation("admin.notify_comment", comment, verb: :create)
+
+        attach! :discussion, comment.reload_discussion
       end
 
       before_prepare def initialize_comment!
-        args[:comment] = Comment.new(resource: args[:commentable])
+        opts = args.slice(:commentable, :property_reference)
 
-        args[:comment].author = current_user unless current_user.anonymous?
+        opts[:user] = current_user unless current_user.anonymous?
+
+        args[:comment] = Comment.new(**opts)
       end
     end
   end

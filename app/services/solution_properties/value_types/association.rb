@@ -11,6 +11,8 @@ module SolutionProperties
 
       private
 
+      def attrs_for_reference = super.merge(type_name:, multiple:)
+
       def inspect_flags(scope:)
         scope.join_flags([type_name])
       end

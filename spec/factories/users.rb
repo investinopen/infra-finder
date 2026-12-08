@@ -48,6 +48,8 @@ FactoryBot.define do
       Array(evaluator.editor_for).each do |provider|
         provider.assign_editor! user
       end
+
+      user.reload
     end
   end
 end

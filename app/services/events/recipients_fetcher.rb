@@ -6,6 +6,7 @@ module Events
     include Dry::Initializer[undefined: false].define -> do
       option :record, Types::Any.optional, optional: true
 
+      option :comment, Types::Comment.optional, optional: true
       option :provider, Types::Provider.optional, as: :provided_provider, optional: true
       option :solution, Types::Solution.optional, as: :provided_solution, optional: true
       option :solution_draft, Types::SolutionDraft.optional, as: :provided_solution_draft, optional: true
@@ -59,6 +60,8 @@ module Events
     wrapped_hook! def collect
       handle_recipient_from!(solution_intake) if options.associated?
 
+      handle_recipient_from!(comment) if options.comments? && comment.present?
+
       handle_recipient_from!(provider) if options.editors?
 
       handle_recipient_from!(solution) if options.editors?
@@ -81,6 +84,12 @@ module Events
     # @param [Notifiable] source
     def handle_recipient_from!(source)
       case source
+      in ::Comment => comment
+        add_recipients_from!(
+          User
+            .subscribed_to_comment_notifications.where.not(id: comment.user_id)
+            .with_access_to(comment.commentable)
+        )
       in ::Notifiable => notifiable
         @recipients << notifiable if notifiable.notifiable?
       in ::ProviderEditorAssignment | ::SolutionEditorAssignment => assignment
