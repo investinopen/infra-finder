@@ -57,15 +57,15 @@ module Filtering
       def boolean_scope!(key, truthy_scope: key, falsey_scope: nil, **options, &)
         argument!(key, :bool, **options, &)
 
-        on_true = "scope.#{truthy_scope}"
+        on_true = "_scope.#{truthy_scope}"
 
-        on_false = falsey_scope.present? ? "scope.#{falsey_scope}" : "scope.all"
+        on_false = falsey_scope.present? ? "_scope.#{falsey_scope}" : "_scope.all"
 
         uses_scopes! truthy_scope, falsey_scope
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_#{key}!
-          augment_scope! do |scope|
+          augment_scope! do |_scope|
             case #{key}
             when true
               #{on_true}
@@ -116,8 +116,8 @@ module Filtering
         after_build def apply_#{key}!
           attribute = self.class.model_klass.arel_table[#{column_name.to_sym.inspect}]
 
-          augment_scope! do |scope|
-            scope.where(#{key}.(attribute)) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.where(#{key}.(attribute)) if #{key}.present?
           end
         end
         RUBY
@@ -141,8 +141,8 @@ module Filtering
         after_build def apply_#{key}!
           attribute = self.class.model_klass.arel_table[#{column_name.to_sym.inspect}]
 
-          augment_scope! do |scope|
-            scope.where(#{key}.(attribute)) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.where(#{key}.(attribute)) if #{key}.present?
           end
         end
         RUBY
@@ -164,14 +164,14 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         before_ranking def rank_#{search_scope}!
-          augment_ranking! do |scope|
-            scope.#{search_scope}(#{key}).with_pg_search_rank if #{key}.present? && #{key}.ranked_by_relevance?
+          augment_ranking! do |_scope|
+            _scope.#{search_scope}(#{key}).with_pg_search_rank if #{key}.present? && #{key}.ranked_by_relevance?
           end
         end
 
         after_build def apply_#{search_scope}!
-          augment_scope! do |scope|
-            scope.#{search_scope}(#{key}) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.#{search_scope}(#{key}) if #{key}.present?
           end
         end
         RUBY
@@ -205,8 +205,8 @@ module Filtering
         after_build def apply_#{key}!
           attribute = self.class.model_klass.arel_table[#{column_name.to_sym.inspect}]
 
-          augment_scope! do |scope|
-            scope.where(#{key}.(attribute)) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.where(#{key}.(attribute)) if #{key}.present?
           end
         end
         RUBY
@@ -255,8 +255,8 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_phone_match!
-          augment_scope! do |scope|
-            scope.by_contactable_phone_number(contact_phone)
+          augment_scope! do |_scope|
+            _scope.by_contactable_phone_number(contact_phone)
           end
         end
         RUBY
@@ -278,8 +278,8 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_#{key}!
-          augment_scope! do |scope|
-            scope.where(#{column_name.inspect} => #{key}) unless #{key}.nil? || (#{key}.respond_to?(:empty?) && #{key}.empty?)
+          augment_scope! do |_scope|
+            _scope.where(#{column_name.inspect} => #{key}) unless #{key}.nil? || (#{key}.respond_to?(:empty?) && #{key}.empty?)
           end
         end
         RUBY
@@ -301,8 +301,8 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_#{key}!
-          augment_scope! do |scope|
-            scope.#{scope_name}(#{key}) unless #{key}.blank?
+          augment_scope! do |_scope|
+            _scope.#{scope_name}(#{key}) unless #{key}.blank?
           end
         end
         RUBY
@@ -324,8 +324,8 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_#{key}!
-          augment_scope! do |scope|
-            scope.#{in_state_scope}(#{key}) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.#{in_state_scope}(#{key}) if #{key}.present?
           end
         end
         RUBY
@@ -348,11 +348,11 @@ module Filtering
 
         class_eval <<~RUBY, __FILE__, __LINE__ + 1
         after_build def apply_truthy_#{key}!
-          augment_scope! do |scope|
+          augment_scope! do |_scope|
             if #{key}
-              scope.where(#{column_name.inspect} => true)
+              _scope.where(#{column_name.inspect} => true)
             elsif #{key} == false && #{filter_false}
-              scope.where(#{column_name.inspect} => false)
+              _scope.where(#{column_name.inspect} => false)
             end
           end
         end
@@ -400,8 +400,8 @@ module Filtering
         after_build def apply_#{key}!
           attribute = self.class.model_klass.arel_table[#{column_name.to_sym.inspect}]
 
-          augment_scope! do |scope|
-            scope.where(#{key}.(attribute)) if #{key}.present?
+          augment_scope! do |_scope|
+            _scope.where(#{key}.(attribute)) if #{key}.present?
           end
         end
         RUBY
