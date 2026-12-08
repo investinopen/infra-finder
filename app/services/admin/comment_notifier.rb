@@ -11,7 +11,7 @@ module Admin
 
     standard_execution!
 
-    delegate :author, :resource, to: :comment
+    delegate :user, :commentable, to: :comment
 
     # @return [Hash]
     attr_reader :base_params
@@ -87,13 +87,13 @@ module Admin
       end
     end
 
-    # @return [ActiveRecord::RecordNotFound]
+    # @return [ActiveRecord::Relation<User>]
     def gather_recipients
-      case resource
+      case commentable
       when Solution, SolutionDraft
         User
-          .subscribed_to_comment_notifications.where.not(id: author.id)
-          .with_access_to(resource)
+          .subscribed_to_comment_notifications.where.not(id: user.id)
+          .with_access_to(commentable)
       else
         # simplecov:disable
         User.none

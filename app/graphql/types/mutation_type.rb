@@ -11,6 +11,8 @@ module Types
 
     field :comment_destroy, mutation: Mutations::CommentDestroy
 
+    field :comment_update, mutation: Mutations::CommentUpdate
+
     field :controlled_vocabulary_record_create, mutation: Mutations::ControlledVocabularyRecordCreate
 
     field :controlled_vocabulary_record_destroy, mutation: Mutations::ControlledVocabularyRecordDestroy
@@ -20,6 +22,10 @@ module Types
     field :controlled_vocabulary_record_update, mutation: Mutations::ControlledVocabularyRecordUpdate
 
     field :controlled_vocabulary_records_set_visibility, mutation: Mutations::ControlledVocabularyRecordsSetVisibility
+
+    field :discussion_reopen, mutation: Mutations::DiscussionReopen
+
+    field :discussion_resolve, mutation: Mutations::DiscussionResolve
 
     field :error_test, mutation: Mutations::ErrorTest
 

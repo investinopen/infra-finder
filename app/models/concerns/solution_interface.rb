@@ -14,6 +14,7 @@ module SolutionInterface
   include HasName
   include HasSystemTags
   include SolutionImportable
+  include ObjectInspector::InspectBehaviors
 
   included do
     extend Dry::Core::ClassAttributes
@@ -114,6 +115,12 @@ module SolutionInterface
   end
 
   # @!endgroup Completeness
+
+  def inspect_identification = identify(:name)
+
+  def inspect_flags(scope:)
+    scope.join_flags([solution_kind])
+  end
 
   module ClassMethods
     # @see SolutionProperties::BuildStrongParams

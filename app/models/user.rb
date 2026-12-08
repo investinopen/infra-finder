@@ -66,6 +66,8 @@ class User < ApplicationRecord
   has_many :assigned_providers, through: :provider_editor_assignments, source: :provider
   has_many :assigned_solutions, through: :provider_editor_assignments, source: :solutions
 
+  has_many :authored_comments, class_name: "Comment", inverse_of: :user, dependent: :nullify
+
   has_many_readonly :solution_revisions, inverse_of: :user
 
   has_many :solution_intake_sources, inverse_of: :editor, class_name: "SolutionIntake", foreign_key: :editor_id, dependent: :nullify

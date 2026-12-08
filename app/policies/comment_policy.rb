@@ -1,48 +1,24 @@
 # frozen_string_literal: true
 
 # @see Comment
-# @see ActiveAdmin::CommentPolicy
 class CommentPolicy < ApplicationPolicy
-  def index?
-    has_any_admin_or_editor_access?
-  end
+  include DiscussionScopedPolicy
 
-  def show?
-    record_exists_in_scope?
-  end
+  pre_check :deny_anonymous!
 
-  def create?
-    has_any_admin_access? || has_editor_access_for_resource?
-  end
+  pre_check :allow_any_admin!, except: %i[batch_action? destroy_all?]
 
-  def destroy?
-    has_any_admin_access? || record.author == user
-  end
+  def index? = has_any_admin_or_editor_access?
 
-  private
+  def comment? = allowed_to?(:comment?, record.commentable)
 
-  # Editors may comment only on the solutions and drafts they can see comments on.
-  #
-  # @see #resolve_scope_for_authenticated
-  # @return [Boolean]
-  def has_editor_access_for_resource?
-    case record.resource
-    when Solution, SolutionDraft
-      has_role?(:editor, record.resource.provider)
-    else
-      false
-    end
-  end
+  def discuss? = allowed_to?(:discuss?, record.commentable)
 
-  # @param [ActiveRecord::Relation] relation
-  # @return [ActiveRecord::Relation]
-  def resolve_scope_for_authenticated(relation)
-    editable_solutions = Solution.with_editor_access_for(user).select(:id)
-    editable_drafts = SolutionDraft.where(solution_id: editable_solutions).select(:id)
+  alias_rule :show?, to: :discuss?
 
-    solution_comments = relation.where(resource_type: "Solution", resource_id: editable_solutions)
-    draft_comments = relation.where(resource_type: "SolutionDraft", resource_id: editable_drafts)
+  def create? = allowed_to?(:comment?, record.commentable)
 
-    solution_comments.or(draft_comments)
-  end
+  def update? = comment? && record.user == user
+
+  def destroy? = comment? && record.user == user
 end

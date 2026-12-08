@@ -6,6 +6,7 @@ class Provider < ApplicationRecord
   include Commentable
   include Filterable
   include HasSystemTags
+  include ObjectInspector::InspectBehaviors
   include SluggedByName
   include SolutionImportable
   include TimestampScopes
@@ -53,6 +54,10 @@ class Provider < ApplicationRecord
   def has_editor?(user)
     user.kind_of?(::User) && provider_editor_assignments.exists?(user:)
   end
+
+  private
+
+  def inspect_identification = identify(:name)
 
   class << self
     # @param [String] name

@@ -9,6 +9,8 @@ module SolutionProperties
 
       private
 
+      def attrs_for_reference = super.merge(options:)
+
       def derive_options
         ::SolutionProperties::GraphQLOptions.new(property).()
       end

@@ -6,9 +6,14 @@ RSpec.describe "Query.solutionProperties", type: :request, graphql: true do
     query {
       solutionProperties {
         key
+        name
         fieldName
         required
         availableOn
+        reference {
+          id
+          name
+        }
         valueType {
           __typename
           ... on ScalarValue { scalar maxLength }

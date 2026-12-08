@@ -9,10 +9,9 @@ module SolutionProperties
 
       include ObjectInspector::InspectBehaviors
 
+      include Support::GQL::ExposesType
       include Support::Typing
 
-      defines :graphql_node_type_name, type: Types::String.optional
-      defines :graphql_node_type, type: Types::Class.optional
       defines :kind, type: Types::ValueKind.optional
       defines :top_level, type: Types::Bool
 
@@ -33,14 +32,16 @@ module SolutionProperties
         def kind!(value)
           kind value.to_s
 
-          graphql_node_type_name "::Types::#{kind.camelize(:upper)}ValueType"
+          type_name = "::Types::#{kind.camelize(:upper)}ValueType"
 
-          graphql_node_type graphql_node_type_name.constantize
+          expose_graphql! type_name.constantize
         end
       end
 
       module TopLevel
         extend ActiveSupport::Concern
+
+        REFERENCE_TYPE = ::PropertyReferences::ValueType.to_type
 
         included do
           top_level true
@@ -50,7 +51,13 @@ module SolutionProperties
           delegate :name, to: :property, prefix: true
         end
 
+        # @return [::PropertyReferences::ValueTypes::Abstract]
+        def for_reference = REFERENCE_TYPE.cast(attrs_for_reference)
+
         private
+
+        # @abstract
+        def attrs_for_reference = { kind:, property_name:, }
 
         def inspect_identification = identify(:property_name)
       end

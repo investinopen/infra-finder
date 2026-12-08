@@ -7,6 +7,10 @@ module Events
 
     extend Support::EnhancedTypes
 
+    # A type matching a {::Comment} instance.
+    # @return [Dry::Types::Type(::Comment)]
+    Comment = ModelInstance("Comment")
+
     # A type matching a valid event name string.
     # Event names must be dot-separated lowercase words, e.g. "foo.bar.baz".
     # @return [Dry::Types::Type(String)]

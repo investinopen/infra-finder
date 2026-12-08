@@ -6,7 +6,7 @@ module Admin
 
     extend Support::EnhancedTypes
 
-    Comment = ModelInstance("ActiveAdmin::Comment") | ModelInstance("Comment")
+    Comment = ModelInstance("Comment")
 
     MutationVerb = Coercible::Symbol.enum(:create, :update, :destroy)
   end

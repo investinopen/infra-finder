@@ -2,7 +2,6 @@
 
 class SolutionRevision < ApplicationRecord
   include ::Support::Requests::ReadsCurrentUser
-  include Commentable
   include TimestampScopes
 
   belongs_to :solution, inverse_of: :solution_revisions

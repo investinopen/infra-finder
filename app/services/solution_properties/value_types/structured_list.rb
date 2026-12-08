@@ -5,11 +5,14 @@ module SolutionProperties
     class StructuredList < Abstract
       top_level! :structured_list
 
-      option :model, Types::Class, default: proc { property.store_model_type_name.constantize }
+      option :store_model_type_name, Types::RequiredString, default: proc { property.store_model_type_name }
+      option :model, Types::Class, default: proc { store_model_type_name.constantize }
       option :fields, StructuredField::List, default: proc { derive_fields }
       option :free_input_key, Types::OptionalString, default: proc { property.free_input_name }
 
       private
+
+      def attrs_for_reference = super.merge(store_model_type_name:, free_input_key:, fields: fields.as_json)
 
       def derive_fields
         required = model.validators.select { _1.kind == :presence }.flat_map(&:attributes).map(&:to_s)

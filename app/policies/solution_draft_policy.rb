@@ -11,6 +11,10 @@ class SolutionDraftPolicy < ApplicationPolicy
 
   def show? = admin_or_editor_for_record?
 
+  def discuss? = admin_or_editor_for_record?
+
+  def comment? = admin_or_editor_for_record?
+
   def update? = mutable?
 
   alias_rule :edit?, to: :update?

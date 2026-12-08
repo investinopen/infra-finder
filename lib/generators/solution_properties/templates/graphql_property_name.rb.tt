@@ -1,0 +1,18 @@
+# frozen_string_literal: true
+
+module Types
+  class PropertyNameType < Types::BaseEnum
+    description <<~TEXT
+    An enumeration of all potential property names that can be used
+    in GraphQL queries and mutations.
+    TEXT
+<% SolutionProperty.for_graphql.each do |property| -%>
+
+    value <%= property.graphql_field_name.inspect %>, value: <%= property.name.inspect %> do
+      description <<~TEXT
+<%= property.description.indent(6) %>
+      TEXT
+    end
+<% end -%>
+  end
+end

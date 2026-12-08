@@ -14,5 +14,7 @@ module Resolvers
     type ::Types::CommentType.connection_type, null: false
 
     resolves_model! ::Comment, association_name: :comments
+
+    filters_with! ::Filtering::Scopes::Comments
   end
 end

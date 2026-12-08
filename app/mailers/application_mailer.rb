@@ -12,7 +12,7 @@ class ApplicationMailer < ActionMailer::Base
   def admin_show_url_for(resource, **options)
     case resource
     when SolutionDraft
-      admin_solution_solution_draft_url(resource.solution, resource, **options)
+      admin_solution_draft_url(resource.solution, resource, **options)
     when Solution, Provider, User
       url_for([:admin, resource, **options])
     else

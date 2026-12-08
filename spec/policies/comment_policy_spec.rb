@@ -5,9 +5,9 @@ RSpec.describe CommentPolicy, type: :policy do
 
   let_it_be(:other_solution, refind: true) { FactoryBot.create :solution, provider: other_provider }
 
-  let_it_be(:comment, refind: true) { Comment.create!(resource: solution, author: editor, body: "A comment") }
+  let_it_be(:comment, refind: true) { FactoryBot.create(:comment, commentable: solution, user: editor) }
 
-  let_it_be(:other_comment, refind: true) { Comment.create!(resource: other_solution, author: other_editor, body: "A comment") }
+  let_it_be(:other_comment, refind: true) { FactoryBot.create(:comment, commentable: other_solution, user: other_editor) }
 
   context "with the editor's comment on their provider's solution" do
     let(:record) { comment }
@@ -29,11 +29,11 @@ RSpec.describe CommentPolicy, type: :policy do
     end
 
     describe_rule :edit? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "an admin or record editor permission"
     end
 
     describe_rule :update? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "an admin or record editor permission"
     end
 
     describe_rule :destroy? do
@@ -69,11 +69,11 @@ RSpec.describe CommentPolicy, type: :policy do
     end
 
     describe_rule :edit? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "an admin or record editor permission", editor: :other_editor, non_editor: :editor
     end
 
     describe_rule :update? do
-      it_behaves_like "a super admin permission"
+      it_behaves_like "an admin or record editor permission", editor: :other_editor, non_editor: :editor
     end
 
     describe_rule :destroy? do
@@ -90,7 +90,7 @@ RSpec.describe CommentPolicy, type: :policy do
   end
 
   context "with a comment on a provider" do
-    let(:record) { Comment.new(resource: provider) }
+    let(:record) { FactoryBot.build(:comment, commentable: provider) }
 
     describe_rule :create? do
       it_behaves_like "a privileged permission"

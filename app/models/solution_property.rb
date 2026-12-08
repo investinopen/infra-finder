@@ -8,6 +8,7 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
   include ActiveModel::Validations
   include Comparable
   include Dry::Core::Memoizable
+  include Support::CallsCommonOperation
   include Support::Typing
 
   SOURCE_KINDS = SolutionProperties::Types::SourceKind.values.freeze
@@ -589,6 +590,18 @@ class SolutionProperty < Support::FrozenRecordHelpers::AbstractRecord
 
   # @return [SolutionProperties::Accessors::AbstractAccessor]
   def accessor(**options) = accessor_klass.new(self, **options)
+
+  # @return [Dry::Monads::Success(PropertyReference)]
+  monadic_operation! def fetch_active_reference
+    call_operation("property_references.fetch_active", self)
+  end
+
+  # @return [PropertyReference]
+  def reference
+    PropertyReference.find_by!(name:)
+  rescue ActiveRecord::RecordNotFound
+    fetch_active_reference!
+  end
 
   INTAKE_SKIPPED_PRESENCE = %w[
     board_structures
