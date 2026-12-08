@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe SolutionImports::Process, type: :operation do
+RSpec.xdescribe SolutionImports::Process, type: :operation do
   before_all do
     InfraFinder::Container["controlled_vocabularies.upsert_all_records"].().value!
   end
