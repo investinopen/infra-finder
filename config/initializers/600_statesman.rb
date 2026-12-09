@@ -1,5 +1,5 @@
 # frozen_string_literal: true
 
 Statesman.configure do
-  storage_adapter Statesman::Adapters::ActiveRecord
+  storage_adapter Support::StatesmanHelpers::Adapter
 end

@@ -111,7 +111,6 @@ class EnrichTransitions < ActiveRecord::Migration[8.1]
     reversible do |dir|
       dir.up do
         exec_update <<~SQL
-
         WITH existing_initial_transitions AS (
           SELECT DISTINCT ON (#{config.foreign_key})
             #{config.foreign_key},
@@ -120,7 +119,8 @@ class EnrichTransitions < ActiveRecord::Migration[8.1]
           WHERE
             to_state = #{connection.quote(config.default_state)}
             AND
-            sort_key = 10
+            sort_key <= 10
+          ORDER BY #{config.foreign_key}, sort_key ASC
         ), oldest_transition AS (
           SELECT DISTINCT ON (#{config.foreign_key})
             #{config.foreign_key},
@@ -167,13 +167,17 @@ class EnrichTransitions < ActiveRecord::Migration[8.1]
           FROM #{config.transitions_table}
           WINDOW w AS (
             PARTITION BY #{config.foreign_key}
-            ORDER BY sort_key DESC
+            ORDER BY sort_key ASC
           )
         )
         UPDATE #{config.transitions_table} t
         SET from_state = d.from_state
         FROM derived_from_states d
-        WHERE t.id = d.id;
+        WHERE
+          t.id = d.id
+          AND
+          t.from_state IS DISTINCT FROM d.from_state
+        ;
         SQL
       end
     end
