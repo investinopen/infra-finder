@@ -11,6 +11,12 @@ module Types
     association to a `User` who performed the transition.
     TEXT
 
+    field :from_duration, ::GraphQL::Types::ISO8601Duration, null: true do
+      description <<~TEXT
+      The duration of time spent in the previous state, if available.
+      TEXT
+    end
+
     field :most_recent, Boolean, null: false do
       description <<~TEXT
       Whether this is the most recent transition.

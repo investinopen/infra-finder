@@ -1150,7 +1150,8 @@ CREATE TABLE public.invitation_transitions (
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     initiator_type character varying,
     initiator_id uuid,
-    from_state public.invitation_state
+    from_state public.invitation_state,
+    from_duration interval
 );
 
 
@@ -2547,7 +2548,8 @@ CREATE TABLE public.solution_draft_transitions (
     memo text GENERATED ALWAYS AS ((metadata ->> 'memo'::text)) STORED,
     initiator_type character varying,
     initiator_id uuid,
-    from_state public.solution_draft_state
+    from_state public.solution_draft_state,
+    from_duration interval
 );
 
 
@@ -2734,7 +2736,8 @@ CREATE TABLE public.solution_import_transitions (
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     initiator_type character varying,
     initiator_id uuid,
-    from_state public.solution_import_state
+    from_state public.solution_import_state,
+    from_duration interval
 );
 
 
@@ -3188,7 +3191,8 @@ CREATE TABLE public.solution_intake_transitions (
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     user_id uuid,
     initiator_type character varying,
-    initiator_id uuid
+    initiator_id uuid,
+    from_duration interval
 );
 
 
@@ -3677,7 +3681,8 @@ CREATE TABLE public.subscription_transitions (
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     initiator_type character varying,
     initiator_id uuid,
-    from_state public.subscription_state
+    from_state public.subscription_state,
+    from_duration interval
 );
 
 
@@ -3763,7 +3768,8 @@ CREATE TABLE public.user_transitions (
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     initiator_type character varying,
     initiator_id uuid,
-    from_state public.user_state
+    from_state public.user_state,
+    from_duration interval
 );
 
 
@@ -11678,6 +11684,7 @@ ALTER TABLE ONLY public.solution_draft_integrations
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209000808'),
 ('20261207233834'),
 ('20261207181549'),
 ('20261124221225'),
