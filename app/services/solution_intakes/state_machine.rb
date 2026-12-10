@@ -25,7 +25,7 @@ module SolutionIntakes
     end
 
     after_transition do |solution_intake, transition|
-      solution_intake.update_column :state, transition.to_state
+      solution_intake.after_submittable_transition!(transition)
     end
   end
 end

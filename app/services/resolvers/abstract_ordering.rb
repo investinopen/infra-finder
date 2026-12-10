@@ -14,9 +14,7 @@ module Resolvers
       # @param [Class, Module] base
       # @return [void]
       def append_features(base)
-        # simplecov:disable
         base.extend BuildsOrderPair if base.kind_of?(Module)
-        # simplecov:enable
 
         super
       end
@@ -62,8 +60,10 @@ module Resolvers
 
         param :base, ::Support::GlobalTypes::Coercible::Symbol
 
-        option :ascending_suffix, ::Support::GlobalTypes::Coercible::Symbol, default: proc { :"#{base}_ascending" }
-        option :descending_suffix, ::Support::GlobalTypes::Coercible::Symbol, default: proc { :"#{base}_descending" }
+        option :temporal, ::Support::GlobalTypes::Bool, default: proc { false }
+
+        option :ascending_suffix, ::Support::GlobalTypes::Coercible::Symbol, default: proc { temporal ? :oldest : :ascending }
+        option :descending_suffix, ::Support::GlobalTypes::Coercible::Symbol, default: proc { temporal ? :recent : :descending }
         option :column, ::Support::GlobalTypes::Coercible::Symbol, default: proc { base }
       end
 
@@ -71,11 +71,11 @@ module Resolvers
       # @return [void]
       def call
         klass.class_eval <<~RUBY, __FILE__, __LINE__ + 1
-        def apply_order_with_#{ascending_suffix}(scope)
+        def apply_order_with_#{base}_#{ascending_suffix}(scope)
           scope.lazily_order(#{column.inspect}, :asc)
         end
 
-        def apply_order_with_#{descending_suffix}(scope)
+        def apply_order_with_#{base}_#{descending_suffix}(scope)
           scope.lazily_order(#{column.inspect}, :desc)
         end
         RUBY

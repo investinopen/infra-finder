@@ -22,7 +22,7 @@ module SolutionDrafts
     end
 
     after_transition do |solution_draft, transition|
-      solution_draft.update_column :state, transition.to_state
+      solution_draft.after_submittable_transition!(transition)
     end
   end
 end

@@ -23,6 +23,7 @@ module Types
     implements Types::QueriesSolutionImport
     implements Types::QueriesSolutionIntake
     implements Types::QueriesSolutionProperty
+    implements Types::QueriesSubmissionReviews
     implements Types::QueriesUser
 
     # @!endgroup Query Implementations

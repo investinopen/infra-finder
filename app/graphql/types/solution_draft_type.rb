@@ -2,14 +2,19 @@
 
 module Types
   # @see SolutionDraft
+  # @see ::Types::SolutionDraftConnectionType
+  # @see ::Types::SolutionDraftEdgeType
   class SolutionDraftType < Types::AbstractModel
     description <<~TEXT
     Proposed changes to a `Solution`, which an admin reviews before they are applied.
     TEXT
 
+    use_direct_connection_and_edge!
+
     implements ::Types::CommentableType
     implements ::Types::CompletableType
     implements ::Types::SolutionInterfaceType
+    implements ::Types::SubmittableType
 
     field :identifier, String, null: false do
       description "A unique, human-readable identifier for the draft."
@@ -38,6 +43,12 @@ module Types
       TEXT
     end
 
+    field :submission, ::Types::SolutionDraftSubmissionType, null: true, authorize_field: { to: :review_submissions?, raise: false } do
+      description <<~TEXT
+      The submission statistics for this draft.
+      TEXT
+    end
+
     field :transitions, resolver: ::Resolvers::SolutionDraftTransitionResolver do
       description "The history of the draft's state changes."
     end
@@ -61,6 +72,7 @@ module Types
     load_association! :solution
     load_association! :user
     load_association! :solution_draft_transitions, as: :transitions_for_state
+    load_association! :submission
     load_current_state! from: :transitions_for_state
 
     # @return [<SolutionProperty>]

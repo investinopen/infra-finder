@@ -2,6 +2,7 @@
 
 # @see SolutionDraft
 class SolutionDraftPolicy < ApplicationPolicy
+  include SubmittablePolicy
   include Policies::HidesSolutionValues
   include Policies::Mutability
 

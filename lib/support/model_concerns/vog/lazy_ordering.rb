@@ -12,7 +12,7 @@ module VOG
 
         expr = lazy_order_expr_for(column, raw_direction:)
 
-        base.order(expr)
+        base.order(expr).lazy_order_after_scope_for(column, raw_direction:)
       end
 
       def lazy_order_column_for(column)
@@ -44,12 +44,29 @@ module VOG
         else
           attr = lazy_order_column_for column
 
+          nulls = lazy_order_nulls_for(column, direction)
+
           case attr
           in Array
-            attr.map { |a| a.send(direction) }
+            attr.map { |a| lazy_order_apply_ordering(a, direction, nulls) }
           else
-            attr.send(direction)
+            lazy_order_apply_ordering(attr, direction, nulls)
           end
+        end
+      end
+
+      # @param [Symbol] column
+      # @param ["asc", "desc"] direction
+      # @return [:first, :last]
+      def lazy_order_nulls_for(column, direction)
+        method_name = :"#{column}_order_nulls"
+
+        if respond_to?(method_name)
+          public_send(method_name, direction:)
+        elsif direction == "desc"
+          :first
+        else
+          :last
         end
       end
 
@@ -63,6 +80,30 @@ module VOG
         else
           all
         end
+      end
+
+      # @param [Symbol] column
+      # @return [ActiveRecord::Relation]
+      def lazy_order_after_scope_for(column, raw_direction: "asc")
+        scope_name = :"after_order_for_#{column}"
+
+        if respond_to?(scope_name)
+          direction = Support::GlobalTypes::SimpleSortDirection[raw_direction]
+
+          all.public_send(scope_name, direction:)
+        else
+          all
+        end
+      end
+
+      private
+
+      # @param [Arel::Attribute] attr
+      # @param ["asc", "desc"] direction
+      # @param [:first, :last] nulls
+      # @return [Arel::Nodes::NullsLast, Arel::Nodes::NullsFirst]
+      def lazy_order_apply_ordering(attr, direction, nulls)
+        attr.public_send(direction).public_send(:"nulls_#{nulls}")
       end
     end
   end

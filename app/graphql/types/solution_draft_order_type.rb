@@ -19,6 +19,14 @@ module Types
       description "Sort drafts by oldest created date."
     end
 
+    value "SUBMITTED_OLDEST" do
+      description "Sort drafts by oldest submitted date."
+    end
+
+    value "SUBMITTED_RECENT" do
+      description "Sort drafts by most recently submitted date."
+    end
+
     value "RECENT_UPDATES" do
       description "Sort drafts by most recently updated."
     end
