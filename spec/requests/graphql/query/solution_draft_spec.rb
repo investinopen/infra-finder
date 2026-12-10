@@ -9,6 +9,14 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
         slug
         draftNumber
 
+        submission {
+          ... SubmissionFragment
+        }
+
+        canReviewSubmissions {
+          ... AuthorizationResultFragment
+        }
+
         canUpdate {
           ... AuthorizationResultFragment
         }
@@ -27,6 +35,25 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
         fullMessages
       }
     }
+
+    fragment SubmissionFragment on Submission {
+      submittableKind
+      revisionCyclesCount
+      submissionsCount
+      inReviewDuration
+      approvedDuration
+      rejectedDuration
+      resolvedDuration
+      overallWaitDuration
+      waitDuration
+
+      firstSubmittedAt
+      submittedAt
+      approvedAt
+      rejectedAt
+      resolvedAt
+      lastTransitionAt
+    }
     GRAPHQL
   end
 
@@ -34,6 +61,7 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
   let_it_be(:solution, refind: true) { FactoryBot.create(:solution, provider:) }
   let_it_be(:solution_draft, refind: true) { solution.create_draft! }
 
+  let(:can_review_submissions) { false }
   let(:can_update) { false }
   let(:can_destroy) { false }
 
@@ -44,7 +72,15 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
         m[:slug] = solution_draft.system_slug
         m[:draft_number] = solution_draft.draft_number
 
-        m.auth_results(can_update:, can_destroy:)
+        m.auth_results(can_review_submissions:, can_update:, can_destroy:)
+
+        if can_review_submissions
+          m.prop :submission do |sub|
+            sub[:submittable_kind] = "DRAFT"
+          end
+        else
+          m[:submission] = nil
+        end
       end
     end
   end
@@ -195,6 +231,7 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
   end
 
   as_a_super_admin_user do
+    let(:can_review_submissions) { true }
     let(:can_update) { true }
     let(:can_destroy) { true }
 
@@ -202,6 +239,7 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
   end
 
   as_an_admin_user do
+    let(:can_review_submissions) { true }
     let(:can_update) { true }
     let(:can_destroy) { true }
 
@@ -213,6 +251,7 @@ RSpec.describe "Query.solutionDraft", type: :request, graphql: true do
     let(:can_destroy) { false }
 
     context "when assigned to the provider" do
+      let(:can_review_submissions) { false }
       let(:can_update) { true }
       let(:can_destroy) { true }
 

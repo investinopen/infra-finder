@@ -18,5 +18,21 @@ module Types
     value "OLDEST" do
       description "Sort intakes by oldest created date."
     end
+
+    value "SUBMITTED_OLDEST" do
+      description "Sort intakes by oldest submitted date."
+    end
+
+    value "SUBMITTED_RECENT" do
+      description "Sort intakes by most recently submitted date."
+    end
+
+    value "RECENT_UPDATES" do
+      description "Sort intakes by most recently updated."
+    end
+
+    value "OLDEST_UPDATES" do
+      description "Sort intakes by least recently updated."
+    end
   end
 end

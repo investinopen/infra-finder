@@ -11,6 +11,7 @@ class SolutionIntake < ApplicationRecord
   include SolutionImportable
   include SolutionInterface
   include Notifiable
+  include Submittable
   include TimestampScopes
   include UsesStatesman
 
@@ -18,11 +19,17 @@ class SolutionIntake < ApplicationRecord
 
   pg_enum! :state, as: :solution_intake_state, default: :pending, allow_blank: false
 
+  submittable_as! :intake
+
   has_state_machine!
 
   belongs_to :editor, class_name: "User", inverse_of: :solution_intake_sources, optional: true
   belongs_to :solution, inverse_of: :solution_intake, optional: true
   belongs_to :provider, inverse_of: :solution_intakes, optional: true
+
+  has_one_readonly :submission_status, class_name: "SolutionIntakeSubmissionStatus", inverse_of: :solution_intake
+
+  has_one :submission, class_name: "SolutionIntakeSubmission", inverse_of: :solution_intake, dependent: :delete
 
   expose_ransackable_associations! :provider, :solution
   expose_ransackable_attributes! :provider_id, :solution_id, :name

@@ -10,5 +10,7 @@ module Resolvers
     included do
       orders_with! ::Types::SolutionIntakeOrderType, default: "DEFAULT"
     end
+
+    order_pair! :submitted, column: :submitted_at, temporal: true
   end
 end

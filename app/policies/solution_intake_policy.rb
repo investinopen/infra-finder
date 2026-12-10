@@ -2,6 +2,7 @@
 
 # @see SolutionIntake
 class SolutionIntakePolicy < ApplicationPolicy
+  include SubmittablePolicy
   include Policies::HidesSolutionValues
   include Policies::Mutability
 

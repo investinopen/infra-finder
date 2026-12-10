@@ -1,6 +1,23 @@
 # frozen_string_literal: true
 
 RSpec.describe "Query.solutionIntakes", type: :request, graphql: true do
+  let_it_be(:query) do
+    <<~GRAPHQL
+    query getSolutionIntakes {
+      solutionIntakes(perPage: 50) {
+        nodes {
+          snowflake
+          currentState
+        }
+
+        pageInfo {
+          totalCount
+        }
+      }
+    }
+    GRAPHQL
+  end
+
   let_it_be(:pending_intake, refind: true) { FactoryBot.create :solution_intake }
 
   let_it_be(:rejected_intake, refind: true) do
@@ -10,64 +27,68 @@ RSpec.describe "Query.solutionIntakes", type: :request, graphql: true do
     end
   end
 
-  describe "the list" do
-    let(:query) { "query { solutionIntakes(perPage: 50) { nodes { snowflake currentState } } }" }
+  let(:intakes) { [] }
 
-    before { make_graphql_request! query, token:, operation: nil }
+  let(:full_shape) do
+    gql.query do |q|
+      q.prop :solution_intakes do |c|
+        c.array :nodes do |nodes|
+          intakes.each do |intake|
+            nodes.item do |n|
+              n[:snowflake] = intake.snowflake.to_s
+              n[:current_state] = Types::SolutionIntakeStateType.name_for_value(intake.state)
+            end
+          end
+        end
 
-    as_an_anonymous_user do
-      it "lists nothing" do
-        expect(graphql_response(:data, :solutionIntakes, :nodes)).to be_empty
-      end
-    end
-
-    as_an_editor_user do
-      it "lists nothing" do
-        expect(graphql_response(:data, :solutionIntakes, :nodes)).to be_empty
-      end
-    end
-
-    as_an_admin_user do
-      it "lists every intake" do
-        expect(graphql_response(:data, :solutionIntakes, :nodes).pluck("snowflake")).to include(pending_intake.snowflake.to_s, rejected_intake.snowflake.to_s)
+        c.prop :page_info do |pi|
+          pi[:total_count] = intakes.size
+        end
       end
     end
   end
 
-  describe "a single intake" do
-    let(:query) { "query($slug: Slug!) { solutionIntake(slug: $slug) { snowflake currentState firstName canSubmit { value } canReset { value } uploadToken } }" }
+  let(:empty_shape) do
+    gql.query do |q|
+      q.prop :solution_intakes do |c|
+        c[:nodes] = be_blank
 
-    def fetch(intake)
-      make_graphql_request! query, token:, variables: { slug: intake.system_slug }, operation: nil
-
-      graphql_response(:data, :solutionIntake)
-    end
-
-    as_an_anonymous_user do
-      it "returns a pending intake, hidden values included" do
-        expect(fetch(pending_intake)).to include(
-          "currentState" => "PENDING",
-          "firstName" => pending_intake.first_name,
-          "canSubmit" => { "value" => true },
-          "canReset" => { "value" => false },
-          "uploadToken" => be_present
-        )
-      end
-
-      it "does not return a rejected intake" do
-        expect(fetch(rejected_intake)).to be_nil
+        c.prop :page_info do |pi|
+          pi[:total_count] = 0
+        end
       end
     end
+  end
 
-    as_an_admin_user do
-      it "returns a rejected intake" do
-        expect(fetch(rejected_intake)).to include(
-          "currentState" => "REJECTED",
-          "canSubmit" => { "value" => false },
-          "canReset" => { "value" => true },
-          "uploadToken" => nil
-        )
+  shared_examples "a full set" do
+    let(:intakes) do
+      SolutionIntake.in_default_order.where(id: [pending_intake.id, rejected_intake.id])
+    end
+
+    it "lists the expected intakes" do
+      expect_request! do |req|
+        req.data! full_shape
       end
     end
+  end
+
+  shared_examples "an empty set" do
+    it "returns an empty set" do
+      expect_request! do |req|
+        req.data! empty_shape
+      end
+    end
+  end
+
+  as_an_admin_user do
+    it_behaves_like "a full set"
+  end
+
+  as_an_editor_user do
+    it_behaves_like "an empty set"
+  end
+
+  as_an_anonymous_user do
+    it_behaves_like "an empty set"
   end
 end

@@ -486,6 +486,16 @@ CREATE TYPE public.solution_revision_provider_state AS ENUM (
 
 
 --
+-- Name: submittable_kind; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.submittable_kind AS ENUM (
+    'draft',
+    'intake'
+);
+
+
+--
 -- Name: subscription; Type: TYPE; Schema: public; Owner: -
 --
 
@@ -2533,6 +2543,87 @@ CREATE TABLE public.solution_draft_status_certifications (
 
 
 --
+-- Name: submissions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.submissions (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    submittable_type character varying NOT NULL,
+    submittable_id uuid NOT NULL,
+    solution_id uuid,
+    submittable_kind public.submittable_kind,
+    outlier boolean DEFAULT false NOT NULL,
+    resolved boolean DEFAULT false NOT NULL,
+    revision_cycles_count bigint DEFAULT 0 NOT NULL,
+    submissions_count bigint DEFAULT 0 NOT NULL,
+    in_review_duration interval DEFAULT '00:00:00'::interval NOT NULL,
+    approved_duration interval,
+    rejected_duration interval,
+    resolved_duration interval,
+    first_submitted_at timestamp without time zone,
+    submitted_at timestamp without time zone,
+    approved_at timestamp without time zone,
+    rejected_at timestamp without time zone,
+    resolved_at timestamp without time zone,
+    last_transition_at timestamp without time zone,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: solution_draft_submissions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.solution_draft_submissions (
+    id uuid DEFAULT gen_random_uuid(),
+    solution_draft_id uuid NOT NULL,
+    solution_id uuid,
+    submittable_type character varying,
+    submittable_id uuid,
+    state public.solution_draft_state DEFAULT 'pending'::public.solution_draft_state NOT NULL,
+    submittable_kind public.submittable_kind DEFAULT 'draft'::public.submittable_kind,
+    outlier boolean DEFAULT false,
+    resolved boolean DEFAULT false,
+    revision_cycles_count bigint DEFAULT 0,
+    submissions_count bigint DEFAULT 0,
+    in_review_duration interval DEFAULT '00:00:00'::interval,
+    approved_duration interval,
+    rejected_duration interval,
+    resolved_duration interval,
+    first_submitted_at timestamp without time zone,
+    submitted_at timestamp without time zone,
+    approved_at timestamp without time zone,
+    rejected_at timestamp without time zone,
+    resolved_at timestamp without time zone,
+    last_transition_at timestamp without time zone,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP
+)
+INHERITS (public.submissions);
+
+
+--
+-- Name: solution_draft_submission_statuses; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.solution_draft_submission_statuses AS
+ SELECT solution_draft_submissions.solution_draft_id,
+    solution_draft_submissions.solution_id,
+    solution_draft_submissions.state,
+    waiting.wait_duration,
+    (solution_draft_submissions.in_review_duration + waiting.wait_duration) AS overall_wait_duration,
+    solution_draft_submissions.created_at,
+    solution_draft_submissions.updated_at
+   FROM (public.solution_draft_submissions
+     LEFT JOIN LATERAL ( SELECT
+                CASE solution_draft_submissions.state
+                    WHEN 'in_review'::public.solution_draft_state THEN (CURRENT_TIMESTAMP - (solution_draft_submissions.submitted_at)::timestamp with time zone)
+                    ELSE NULL::interval
+                END AS wait_duration) waiting ON (true));
+
+
+--
 -- Name: solution_draft_transitions; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -3173,6 +3264,58 @@ CREATE TABLE public.solution_intake_status_certifications (
     created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
+
+
+--
+-- Name: solution_intake_submissions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.solution_intake_submissions (
+    id uuid DEFAULT gen_random_uuid(),
+    solution_intake_id uuid NOT NULL,
+    solution_id uuid,
+    submittable_type character varying,
+    submittable_id uuid,
+    state public.solution_intake_state DEFAULT 'pending'::public.solution_intake_state NOT NULL,
+    submittable_kind public.submittable_kind DEFAULT 'intake'::public.submittable_kind,
+    outlier boolean DEFAULT false,
+    resolved boolean DEFAULT false,
+    revision_cycles_count bigint DEFAULT 0,
+    submissions_count bigint DEFAULT 0,
+    in_review_duration interval DEFAULT '00:00:00'::interval,
+    approved_duration interval,
+    rejected_duration interval,
+    resolved_duration interval,
+    first_submitted_at timestamp without time zone,
+    submitted_at timestamp without time zone,
+    approved_at timestamp without time zone,
+    rejected_at timestamp without time zone,
+    resolved_at timestamp without time zone,
+    last_transition_at timestamp without time zone,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP
+)
+INHERITS (public.submissions);
+
+
+--
+-- Name: solution_intake_submission_statuses; Type: VIEW; Schema: public; Owner: -
+--
+
+CREATE VIEW public.solution_intake_submission_statuses AS
+ SELECT solution_intake_submissions.solution_intake_id,
+    solution_intake_submissions.solution_id,
+    solution_intake_submissions.state,
+    waiting.wait_duration,
+    (solution_intake_submissions.in_review_duration + waiting.wait_duration) AS overall_wait_duration,
+    solution_intake_submissions.created_at,
+    solution_intake_submissions.updated_at
+   FROM (public.solution_intake_submissions
+     LEFT JOIN LATERAL ( SELECT
+                CASE solution_intake_submissions.state
+                    WHEN 'in_review'::public.solution_intake_state THEN (CURRENT_TIMESTAMP - (solution_intake_submissions.submitted_at)::timestamp with time zone)
+                    ELSE NULL::interval
+                END AS wait_duration) waiting ON (true));
 
 
 --
@@ -4596,6 +4739,14 @@ ALTER TABLE ONLY public.solution_draft_status_certifications
 
 
 --
+-- Name: solution_draft_submissions solution_draft_submissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_draft_submissions
+    ADD CONSTRAINT solution_draft_submissions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: solution_draft_transitions solution_draft_transitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -4868,6 +5019,14 @@ ALTER TABLE ONLY public.solution_intake_status_certifications
 
 
 --
+-- Name: solution_intake_submissions solution_intake_submissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_intake_submissions
+    ADD CONSTRAINT solution_intake_submissions_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: solution_intake_transitions solution_intake_transitions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5073,6 +5232,14 @@ ALTER TABLE ONLY public.staffings
 
 ALTER TABLE ONLY public.status_certifications
     ADD CONSTRAINT status_certifications_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: submissions submissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.submissions
+    ADD CONSTRAINT submissions_pkey PRIMARY KEY (id);
 
 
 --
@@ -5427,6 +5594,13 @@ CREATE INDEX idx_on_solution_draft_id_f1434c4565 ON public.solution_draft_progra
 
 
 --
+-- Name: idx_on_solution_draft_id_submitted_at_2adc2b96c8; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_on_solution_draft_id_submitted_at_2adc2b96c8 ON public.solution_draft_submissions USING btree (solution_draft_id, submitted_at);
+
+
+--
 -- Name: idx_on_solution_intake_id_0186c07e2e; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -5494,6 +5668,13 @@ CREATE INDEX idx_on_solution_intake_id_b84b574853 ON public.solution_intake_comm
 --
 
 CREATE INDEX idx_on_solution_intake_id_e46c43cd43 ON public.solution_intake_persistent_identifier_standards USING btree (solution_intake_id);
+
+
+--
+-- Name: idx_on_solution_intake_id_submitted_at_13544f1ef8; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX idx_on_solution_intake_id_submitted_at_13544f1ef8 ON public.solution_intake_submissions USING btree (solution_intake_id, submitted_at);
 
 
 --
@@ -7352,6 +7533,27 @@ CREATE INDEX index_solution_draft_staffings_on_staffing_id ON public.solution_dr
 
 
 --
+-- Name: index_solution_draft_submissions_on_solution_draft_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_solution_draft_submissions_on_solution_draft_id ON public.solution_draft_submissions USING btree (solution_draft_id);
+
+
+--
+-- Name: index_solution_draft_submissions_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_solution_draft_submissions_on_solution_id ON public.solution_draft_submissions USING btree (solution_id);
+
+
+--
+-- Name: index_solution_draft_submissions_on_submittable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_solution_draft_submissions_on_submittable ON public.solution_draft_submissions USING btree (submittable_type, submittable_id);
+
+
+--
 -- Name: index_solution_draft_transitions_on_initiator; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -7748,6 +7950,27 @@ CREATE INDEX index_solution_intake_staffings_on_solution_intake_id ON public.sol
 --
 
 CREATE INDEX index_solution_intake_staffings_on_staffing_id ON public.solution_intake_staffings USING btree (staffing_id);
+
+
+--
+-- Name: index_solution_intake_submissions_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_solution_intake_submissions_on_solution_id ON public.solution_intake_submissions USING btree (solution_id);
+
+
+--
+-- Name: index_solution_intake_submissions_on_solution_intake_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_solution_intake_submissions_on_solution_intake_id ON public.solution_intake_submissions USING btree (solution_intake_id);
+
+
+--
+-- Name: index_solution_intake_submissions_on_submittable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_solution_intake_submissions_on_submittable ON public.solution_intake_submissions USING btree (submittable_type, submittable_id);
 
 
 --
@@ -8259,6 +8482,20 @@ CREATE UNIQUE INDEX index_status_certifications_on_slug ON public.status_certifi
 --
 
 CREATE UNIQUE INDEX index_status_certifications_on_term ON public.status_certifications USING btree (term);
+
+
+--
+-- Name: index_submissions_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_submissions_on_solution_id ON public.submissions USING btree (solution_id);
+
+
+--
+-- Name: index_submissions_on_submittable; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_submissions_on_submittable ON public.submissions USING btree (submittable_type, submittable_id);
 
 
 --
@@ -9766,6 +10003,14 @@ ALTER TABLE ONLY public.solution_draft_authentication_standards
 
 
 --
+-- Name: solution_draft_submissions fk_rails_0ae618c069; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_draft_submissions
+    ADD CONSTRAINT fk_rails_0ae618c069 FOREIGN KEY (solution_draft_id) REFERENCES public.solution_drafts(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_accessibility_scopes fk_rails_0c2c08a720; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -9915,6 +10160,14 @@ ALTER TABLE ONLY public.solution_category_draft_links
 
 ALTER TABLE ONLY public.solution_intake_reporting_levels
     ADD CONSTRAINT fk_rails_17ba800080 FOREIGN KEY (reporting_level_id) REFERENCES public.reporting_levels(id) ON DELETE CASCADE;
+
+
+--
+-- Name: submissions fk_rails_17fc77be16; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.submissions
+    ADD CONSTRAINT fk_rails_17fc77be16 FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
 
 
 --
@@ -10542,6 +10795,14 @@ ALTER TABLE ONLY public.solution_draft_integrations
 
 
 --
+-- Name: solution_intake_submissions fk_rails_6f45af1ef2; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_intake_submissions
+    ADD CONSTRAINT fk_rails_6f45af1ef2 FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_intake_metadata_standards fk_rails_70a117c43f; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -10843,6 +11104,14 @@ ALTER TABLE ONLY public.solution_intake_transitions
 
 ALTER TABLE ONLY public.solution_intake_reporting_levels
     ADD CONSTRAINT fk_rails_901a72668f FOREIGN KEY (solution_intake_id) REFERENCES public.solution_intakes(id) ON DELETE CASCADE;
+
+
+--
+-- Name: solution_intake_submissions fk_rails_9027cbe491; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_intake_submissions
+    ADD CONSTRAINT fk_rails_9027cbe491 FOREIGN KEY (solution_intake_id) REFERENCES public.solution_intakes(id) ON DELETE CASCADE;
 
 
 --
@@ -11334,6 +11603,14 @@ ALTER TABLE ONLY public.solution_domain_relevances
 
 
 --
+-- Name: solution_draft_submissions fk_rails_cf6c32a0ef; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.solution_draft_submissions
+    ADD CONSTRAINT fk_rails_cf6c32a0ef FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
+
+
+--
 -- Name: discussions fk_rails_d02d7007ac; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11684,6 +11961,7 @@ ALTER TABLE ONLY public.solution_draft_integrations
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261209012017'),
 ('20261209000808'),
 ('20261207233834'),
 ('20261207181549'),

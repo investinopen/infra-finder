@@ -7,12 +7,15 @@
 class SolutionDraft < ApplicationRecord
   include Commentable
   include SolutionInterface
+  include Submittable
   include TimestampScopes
   include UsesStatesman
 
   pg_enum! :state, as: :solution_draft_state, default: :pending, allow_blank: false
 
   has_state_machine!
+
+  submittable_as! :draft
 
   clear_exposed_ransackable_attributes!
 
@@ -28,6 +31,10 @@ class SolutionDraft < ApplicationRecord
   has_one :provider, through: :solution
 
   has_many :solution_revisions, inverse_of: :solution_draft, dependent: :nullify
+
+  has_one_readonly :submission_status, class_name: "SolutionDraftSubmissionStatus", inverse_of: :solution_draft
+
+  has_one :submission, class_name: "SolutionDraftSubmission", inverse_of: :solution_draft, dependent: :delete
 
   scope :in_default_order, -> { in_recent_order }
 
