@@ -119,6 +119,9 @@ en:
     sessions:
       destroy:
         invalid: "This sign-out request is not valid."
+  solution_drafts:
+    show:
+      site_title: "Draft Preview: %{solution_name} | Infra Finder"
   solution_intakes:
     update:
       draft_not_saved: "We were unable to save your draft. Please correct the indicated errors and try again."

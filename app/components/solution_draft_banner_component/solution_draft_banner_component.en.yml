@@ -1,0 +1,10 @@
+---
+en:
+  heading: "Preview of draft %{draft_number} (%{state})"
+  body: >-
+    This is a preview of this solution's page with the latest draft changes applied.
+  states:
+    pending: pending
+    in_review: in review
+    approved: approved
+    rejected: rejected

@@ -45,6 +45,8 @@ class SolutionDraft < ApplicationRecord
   scope :approved, -> { in_state(:approved) }
   scope :rejected, -> { in_state(:rejected) }
 
+  delegate :name, to: :provider, prefix: true, allow_nil: true
+
   delegate :maintain_draft_number!, :next_draft_number, to: :solution, allow_nil: true
 
   before_validation :inherit_draft_number!, on: :create
@@ -100,6 +102,8 @@ class SolutionDraft < ApplicationRecord
   def refresh_solution_draft_counts!
     solution&.refresh_pending_and_in_review_drafts_count!
   end
+
+  def claimable? = false
 
   def finalized? = in_state?(:approved, :rejected)
 

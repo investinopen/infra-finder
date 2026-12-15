@@ -58,6 +58,8 @@ Rails.application.routes.draw do
 
   resources :solutions, only: %i[index show] do
     resource :comparison_item, path: "compare", as: :compare, only: %i[show create destroy]
+
+    resources :drafts, only: %i[show], param: :number, controller: "solution_drafts"
   end
 
   resources :unsubscriptions, as: :unsubscribe, path: "unsubscribe", only: %i[show]

@@ -1,0 +1,7 @@
+<%= render SolutionDraftBannerComponent.new(solution_draft: @solution_draft) %>
+<div class="l-back-container">
+  <div>
+    <%= render SolutionDetailsComponent.new(solution: @solution_draft) %>
+  </div>
+  <%= render BackToTopComponent.new(is_narrow: true) %>
+</div>
