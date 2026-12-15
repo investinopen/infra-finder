@@ -1,0 +1,7 @@
+<%= render SubnavBarComponent.new(show_back: true) %>
+<div class="l-back-container">
+  <div>
+    <%= render CollectionComponent.new(collection: @collection, solutions: @solutions) %>
+  </div>
+  <%= render BackToTopComponent.new %>
+</div>

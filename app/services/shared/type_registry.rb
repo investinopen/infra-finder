@@ -14,6 +14,7 @@ module Shared
 
     tc.add! :user_privileged_data_change, ::Users::PrivilegedDataChange::Type
 
+    tc.add_model! "Collection"
     tc.add_model! "Comment"
     tc.add_model! "Discussion"
     tc.add_model! "Invitation"

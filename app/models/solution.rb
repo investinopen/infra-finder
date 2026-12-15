@@ -22,6 +22,7 @@ class Solution < ApplicationRecord
 
   has_many :provider_editor_assignments, through: :provider
 
+  has_many :collection_items, inverse_of: :solution, dependent: :destroy
   has_many :comparison_items, inverse_of: :solution, dependent: :destroy
   has_many :comparison_share_items, inverse_of: :solution, dependent: :destroy
   has_many :solution_drafts, -> { in_recent_order }, inverse_of: :solution, dependent: :destroy

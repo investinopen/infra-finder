@@ -12,6 +12,7 @@ module Types
 
     # @!group Query Implementations
 
+    implements Types::QueriesCollection
     implements Types::QueriesControlledVocabulary
     implements Types::QueriesDiscussion
     implements Types::QueriesDiscussionSummary

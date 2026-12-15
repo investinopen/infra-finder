@@ -42,6 +42,8 @@ Rails.application.routes.draw do
     mount GoodJob::Engine => "good_job"
   end
 
+  resources :collections, only: %i[show]
+
   resource :comparison, only: %i[show destroy]
 
   resources :comparison_shares, path: "comparisons/share", only: %i[show] do

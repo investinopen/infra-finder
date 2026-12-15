@@ -5,6 +5,13 @@
 class SolutionComponent < ApplicationComponent
   include AcceptsSolution
 
+  # Whether the card offers to add the solution to the session's {Comparison}.
+  #
+  # @return [Boolean]
+  attr_reader :comparable
+
+  alias comparable? comparable
+
   # @return [Comparison, nil]
   attr_reader :comparison
 
@@ -16,11 +23,13 @@ class SolutionComponent < ApplicationComponent
 
   # @param [Solution] solution
   # @param [Comparison, nil] comparison
+  # @param [Boolean] comparable the toggle relies on the frames of the /solutions list
   # @param [ActionView::PartialIteration] solution_iteration a magic value populated
   #   by the parent component's `with_collection` call.
-  def initialize(solution:, comparison: nil, solution_iteration: ActionView::PartialIteration.new(1))
+  def initialize(solution:, comparison: nil, comparable: true, solution_iteration: ActionView::PartialIteration.new(1))
     @solution = solution
     @comparison = comparison
+    @comparable = comparable
     @iteration = solution_iteration
   end
 

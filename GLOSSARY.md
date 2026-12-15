@@ -12,6 +12,10 @@ _Avoid_: Service, product, tool, listing
 The organization that operates one or more solutions.
 _Avoid_: Organization, vendor, owner
 
+**Collection**:
+A named, described group of solutions that admins curate. It starts unpublished; once published, it has its own public page, which lists its published solutions.
+_Avoid_: List, group, set
+
 **Solution draft**:
 A proposed set of changes to an existing solution, made on behalf of its provider and reviewed by Infra Finder administrators before it is applied. Approving a draft applies its changes and publishes the solution.
 _Avoid_: Revision, edit, pending change

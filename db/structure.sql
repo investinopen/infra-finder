@@ -805,6 +805,37 @@ CREATE TABLE public.business_forms (
 
 
 --
+-- Name: collection_items; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.collection_items (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    collection_id uuid NOT NULL,
+    solution_id uuid NOT NULL,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
+-- Name: collections; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.collections (
+    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    name public.citext NOT NULL,
+    slug public.citext NOT NULL,
+    description text,
+    solutions_count bigint DEFAULT 0 NOT NULL,
+    publication public.publication DEFAULT 'unpublished'::public.publication NOT NULL,
+    published_at timestamp(6) without time zone,
+    normalized_name public.citext GENERATED ALWAYS AS (public.normalize_ransackable(name)) STORED NOT NULL,
+    created_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(6) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
+
+
+--
 -- Name: comments; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -4051,6 +4082,22 @@ ALTER TABLE ONLY public.business_forms
 
 
 --
+-- Name: collection_items collection_items_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.collection_items
+    ADD CONSTRAINT collection_items_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: collections collections_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.collections
+    ADD CONSTRAINT collections_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: comments comments_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -5885,6 +5932,34 @@ CREATE UNIQUE INDEX index_business_forms_on_slug ON public.business_forms USING 
 --
 
 CREATE UNIQUE INDEX index_business_forms_on_term ON public.business_forms USING btree (term);
+
+
+--
+-- Name: index_collection_items_on_solution_id; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_collection_items_on_solution_id ON public.collection_items USING btree (solution_id);
+
+
+--
+-- Name: index_collection_items_uniqueness; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_collection_items_uniqueness ON public.collection_items USING btree (collection_id, solution_id);
+
+
+--
+-- Name: index_collections_on_normalized_name; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_collections_on_normalized_name ON public.collections USING btree (normalized_name);
+
+
+--
+-- Name: index_collections_on_slug; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_collections_on_slug ON public.collections USING btree (slug);
 
 
 --
@@ -10731,6 +10806,14 @@ ALTER TABLE ONLY public.solution_revisions
 
 
 --
+-- Name: collection_items fk_rails_64edce6985; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.collection_items
+    ADD CONSTRAINT fk_rails_64edce6985 FOREIGN KEY (solution_id) REFERENCES public.solutions(id) ON DELETE CASCADE;
+
+
+--
 -- Name: solution_intake_staffings fk_rails_65e38b96ce; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -11328,6 +11411,14 @@ ALTER TABLE ONLY public.comparison_items
 
 ALTER TABLE ONLY public.solution_metrics_standards
     ADD CONSTRAINT fk_rails_b16c6d5c49 FOREIGN KEY (metrics_standard_id) REFERENCES public.metrics_standards(id) ON DELETE CASCADE;
+
+
+--
+-- Name: collection_items fk_rails_b1a778644b; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.collection_items
+    ADD CONSTRAINT fk_rails_b1a778644b FOREIGN KEY (collection_id) REFERENCES public.collections(id) ON DELETE CASCADE;
 
 
 --
@@ -11961,6 +12052,7 @@ ALTER TABLE ONLY public.solution_draft_integrations
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261215180000'),
 ('20261209012017'),
 ('20261209000808'),
 ('20261207233834'),
