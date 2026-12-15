@@ -7,6 +7,16 @@ module Types
     The entry point for making changes to the data within the API.
     TEXT
 
+    field :collection_add_solutions, mutation: Mutations::CollectionAddSolutions
+
+    field :collection_create, mutation: Mutations::CollectionCreate
+
+    field :collection_destroy, mutation: Mutations::CollectionDestroy
+
+    field :collection_remove_solutions, mutation: Mutations::CollectionRemoveSolutions
+
+    field :collection_update, mutation: Mutations::CollectionUpdate
+
     field :comment_create, mutation: Mutations::CommentCreate
 
     field :comment_destroy, mutation: Mutations::CommentDestroy

@@ -24,7 +24,7 @@
       <%= link_to solution_path(solution), class: "m-button", "aria-hidden": "true", tabindex: "-1", data: { turbo_frame: "_top" } do %>
         <span><%= t(".learn_more") %></span>
       <% end %>
-      <%= render ComparisonToggleComponent.new(solution:, comparison:) %>
+      <%= render ComparisonToggleComponent.new(solution:, comparison:) if comparable? %>
     </footer>
   </article>
 <% end %>
