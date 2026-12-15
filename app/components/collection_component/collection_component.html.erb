@@ -1,0 +1,22 @@
+<section class="l-container">
+  <div class="l-container__inner pb-[7.5rem] pt-8">
+    <header>
+      <h1 class="text-balance text-h3 sm:text-h2 l-max-inline-size-none"><%= collection.name %></h1>
+      <% if collection.description? %>
+        <div class="max-w-text pt-4">
+          <%= infra_format(collection.description) %>
+        </div>
+      <% end %>
+    </header>
+    <div class="pt-6 sm:pt-9">
+      <h2 class="text-h5 pb-4"><%= t(".solutions", count: solutions.length) %></h2>
+      <% if solutions.present? %>
+        <div class="grid sm:grid-cols-solutions-list grid-cols-1 gap-4">
+          <%= render SolutionComponent.with_collection(solutions, comparable: false) %>
+        </div>
+      <% else %>
+        <div class="bg-white py-8 px-8 rounded-md"><%= t(".empty") %></div>
+      <% end %>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,7 @@
+---
+en:
+  solutions:
+    zero: "0 solutions"
+    one: "1 solution"
+    other: "%{count} solutions"
+  empty: "This collection has no solutions yet."

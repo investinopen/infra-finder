@@ -67,6 +67,12 @@ en:
     users:
       send_reset_password_instructions:
         success: "Reset password instructions sent to %{email}."
+  collections:
+    show:
+      open_graph_description: >
+        A collection of open infrastructure solutions on Infra Finder.
+      open_graph_title: "Collection: %{collection_name} | Infra Finder"
+      site_title: "%{collection_name} | Infra Finder"
   comparisons:
     show:
       not_enough_selected: "Select some more solutions to compare."
