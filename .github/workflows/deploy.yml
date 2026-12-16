@@ -63,7 +63,7 @@ jobs:
         with:
           oauth-client-id: ${{ steps.doppler.outputs.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ steps.doppler.outputs.TS_OAUTH_SECRET }}
-          tags: tag:ioi
+          tags: tag:ioi-deploy,tag:ci
           use-cache: "false"
 
       - name: "Deploy with Kamal"
